@@ -63,6 +63,9 @@ easy to use one-handed on a budget Android phone in full sun.
 | Fonts | `app/layout.tsx` (next/font) |
 | Components | `components/ui/*` (shadcn, style `base-luma`, Base UI primitives) |
 | Agent rules | `AGENTS.md` (read by Claude via `CLAUDE.md`) |
+| What we're building | `REQUIREMENTS.md` |
+| Build order | `PLAN.md` |
+| Motion tokens (code) | `lib/motion.ts`, primitives in `components/motion/` (Phase 1) |
 
 If this file and `globals.css` ever disagree, **this file wins**. Fix the CSS.
 
@@ -210,7 +213,7 @@ Control heights (already set in the component source):
 3. Visible focus: 2px `ring` outline with 2px offset (global rule in `globals.css`). Never `outline-none` without a replacement.
 4. Tap targets ≥ 44×44px. Spacing between adjacent targets ≥ 8px.
 5. Body text ≥ 16px. Respect user zoom (no `maximum-scale`).
-6. `prefers-reduced-motion` is honored globally. Motion is subtle: fades/slides ≤ 250ms, ease-out.
+6. `prefers-reduced-motion` is honored globally: content shows instantly, no smooth scroll, parallax, scrub or marquee. Motion rules: §11.
 7. Semantic HTML: one `h1` per page, landmarks (`header`, `main`, `footer`, `nav`), real `<a>` for navigation.
 8. Dialogs/Sheets/Drawers always have a Title (use `sr-only` if hidden).
 9. Forms: visible labels, errors in text (not just red), `aria-invalid` + `data-invalid`.
@@ -263,3 +266,39 @@ Add a token only when an existing one can't express it. When you do:
 1. Add it to the frontmatter and §1 here.
 2. Add it to both `:root` and `.dark` in `globals.css`, plus `@theme inline`.
 3. Compute contrast and add the row to §1.3.
+
+---
+
+## 11. Motion (GSAP)
+
+Motion is part of the brand: **slow, confident, precise**, like a barber's hand. Never bouncy, never busy.
+
+**Stack:** `gsap` + `@gsap/react` (`useGSAP`) + `ScrollTrigger` + `SplitText`, `lenis` for smooth scroll. Plugins are registered once in `lib/gsap.ts`.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| fast | 0.25s, `power2.out` | Hover, press, toggles, drawer steps |
+| base | 0.6s, `expo.out` | Small reveals |
+| slow | 0.9s, `expo.out` | Text lines, cards |
+| hero | 1.2–1.6s, `expo.out` | Hero intro, section clip reveals |
+| clip/nav | `power3.inOut` | Clip-paths, header hide/show |
+| stagger | 0.08 text · 0.06 items · 0.03 chars | |
+| offset | 32px desktop · 24px mobile | Fade-up distance |
+| trigger | `start: "top 85%"`, play once | Default reveal |
+
+**The vocabulary** (use the primitives in `components/motion/`; don't hand-roll new ones):
+masked line reveal (`SplitReveal`) · fade-up (`Reveal`) · clip-path image reveal (`ClipReveal`) · parallax (`Parallax`) ·
+scrubbed words (`ScrubWords`) · marquee (`Marquee`) · count-up (`Counter`) · magnetic CTA (`Magnetic`).
+
+**Signature moments** (the only places with bespoke timelines): hero intro, statement scrub, footer wordmark.
+
+**Rules**
+1. Animate only `transform`, `opacity`/`autoAlpha`, `clip-path`. Never layout properties.
+2. At most 2 things moving in a viewport. Intro ≤ 1.6s. Content never waits on animation to be usable.
+3. Every animation: inside `useGSAP` with a `scope`, wrapped in `gsap.matchMedia()` with desktop / mobile / reduced-motion branches.
+4. Mobile (< 768px): no pinning, no parallax, shorter distances. Lenis only on fine pointers.
+5. Hidden initial states only under `html.motion` (added by an inline script when JS runs and reduced motion is off). No JS = everything visible.
+6. SplitText: `autoSplit: true`, animate in `onSplit`, never on text that contains links.
+7. Loops (marquee, reviews) pause offscreen, on hover and on focus, and stop for reduced motion.
+8. Brass never animates on its own (no pulsing gold). Motion draws the eye to content, not to colour.
+

@@ -16,6 +16,8 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 
+import { MotionShowcase } from "./motion-showcase"
+
 export const metadata: Metadata = {
   title: "Design system · Barbershop",
   robots: { index: false },
@@ -188,6 +190,8 @@ export default function DesignSystemPage() {
           A Karura band for calm, high-value sections like membership.
         </p>
       </section>
+
+      <MotionShowcase />
 
       <Separator />
       <p className="type-caption text-muted-foreground">

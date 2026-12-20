@@ -1,0 +1,10 @@
+// Motion primitives. See DESIGN.md §11 for when to use each.
+export { ClipReveal } from "./clip-reveal"
+export { Counter } from "./counter"
+export { Magnetic } from "./magnetic"
+export { Marquee } from "./marquee"
+export { Parallax } from "./parallax"
+export { Reveal } from "./reveal"
+export { ScrubWords } from "./scrub-words"
+export { SmoothScroll, useLenis } from "./smooth-scroll"
+export { SplitReveal } from "./split-reveal"

@@ -1,0 +1,52 @@
+"use client"
+
+import * as React from "react"
+
+import { gsap, SplitText } from "@/lib/gsap"
+import { useMotion } from "@/lib/use-motion"
+
+type ScrubWordsProps = {
+  children: React.ReactNode
+  as?: "p" | "h2" | "blockquote" | "div"
+  className?: string
+  /** Pin the section while the words fill in (desktop only). */
+  pin?: boolean
+}
+
+/** Statement text whose words light up as you scroll. Plain text only (no links). */
+export function ScrubWords({ children, as: Tag = "p", className, pin = false }: ScrubWordsProps) {
+  const ref = React.useRef<HTMLElement>(null)
+
+  useMotion(ref, ({ reduce, desktop }) => {
+    const el = ref.current
+    if (!el || reduce) return
+
+    const split = SplitText.create(el, {
+      type: "words",
+      autoSplit: true,
+      onSplit(self) {
+        return gsap.fromTo(
+          self.words,
+          { opacity: 0.15 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.1,
+            scrollTrigger:
+              pin && desktop
+                ? { trigger: el, start: "center center", end: "+=60%", scrub: true, pin: true }
+                : { trigger: el, start: "top 80%", end: "bottom 50%", scrub: true },
+          }
+        )
+      },
+    })
+
+    return () => split.revert()
+  })
+
+  return (
+    <Tag ref={ref as React.Ref<never>} className={className}>
+      {children}
+    </Tag>
+  )
+}

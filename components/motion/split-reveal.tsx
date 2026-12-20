@@ -1,0 +1,65 @@
+"use client"
+
+import * as React from "react"
+
+import { gsap, SplitText } from "@/lib/gsap"
+import { duration, ease, stagger, trigger } from "@/lib/motion"
+import { useMotion } from "@/lib/use-motion"
+
+type SplitRevealProps = {
+  children: React.ReactNode
+  as?: "h1" | "h2" | "h3" | "p" | "span" | "div"
+  className?: string
+  /** Reveal by masked lines (default) or masked words. */
+  by?: "lines" | "words" | "chars"
+  delay?: number
+  /** Play on mount (hero) instead of on scroll. */
+  immediate?: boolean
+}
+
+/**
+ * Masked text reveal. Text stays real, selectable and readable by screen readers.
+ * Never use on text that contains links.
+ */
+export function SplitReveal({
+  children,
+  as: Tag = "div",
+  className,
+  by = "lines",
+  delay = 0,
+  immediate = false,
+}: SplitRevealProps) {
+  const ref = React.useRef<HTMLElement>(null)
+
+  useMotion(ref, ({ reduce }) => {
+    const el = ref.current
+    if (!el) return
+    gsap.set(el, { autoAlpha: 1 })
+    if (reduce) return
+
+    const split = SplitText.create(el, {
+      type: by === "lines" ? "lines" : by === "words" ? "words,lines" : "chars,words,lines",
+      mask: by,
+      autoSplit: true,
+      onSplit(self) {
+        const targets = by === "lines" ? self.lines : by === "words" ? self.words : self.chars
+        return gsap.from(targets, {
+          yPercent: 110,
+          duration: by === "chars" ? duration.base : duration.slow,
+          ease: ease.out,
+          stagger: by === "chars" ? stagger.chars : stagger.text,
+          delay,
+          scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, once: true },
+        })
+      },
+    })
+
+    return () => split.revert()
+  })
+
+  return (
+    <Tag ref={ref as React.Ref<never>} data-reveal="" className={className}>
+      {children}
+    </Tag>
+  )
+}

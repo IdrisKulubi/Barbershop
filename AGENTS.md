@@ -14,9 +14,10 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 
 ## Before you build ANY component or page
 
+0. Check `PLAN.md` for the current phase and its "Done when" list; `REQUIREMENTS.md` for what the section must contain.
 1. **Read `DESIGN.md` in full.** It is the source of truth for color, type, shape, components, imagery, accessibility and voice. If code disagrees with it, the code is wrong.
-2. Check `components/ui/` for an existing shadcn component. Compose from it. Need one that isn't installed? `npx shadcn@latest add <name>` (then read the file it added).
-3. Check the shadcn skill rules (`npx shadcn@latest docs <component>`) before using a component's API.
+2. Check `components/ui/` for an existing shadcn component. Compose from it. Need one that isn't installed? `pnpm dlx shadcn@latest add <name>` (then read the file it added).
+3. Check the shadcn skill rules (`pnpm dlx shadcn@latest docs <component>`) before using a component's API.
 
 ## Hard rules (a change that breaks one is not done)
 
@@ -48,6 +49,15 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 - Color never carries meaning alone. Respect `prefers-reduced-motion`.
 - One `h1` per page; use `header`/`main`/`nav`/`footer`.
 
+**Motion (GSAP), see DESIGN.md §11**
+- Use the primitives in `components/motion/` (import from `@/components/motion`) and tokens in `lib/motion.ts`. New animations go through `useMotion()` from `lib/use-motion.ts`. Bespoke timelines only for the hero, statement and footer.
+- GSAP only inside `useGSAP({ scope })` in client components, plugins from `lib/gsap.ts`, never at module level or during SSR.
+- Every animation has a `gsap.matchMedia()` reduced-motion branch that shows content instantly. No pin/parallax under 768px.
+- Animate transform / opacity / clip-path only. Never commit ScrollTrigger `markers`.
+
+**Content**
+- Text, prices, hours and images come from `lib/content.ts`. Never hardcode them in components.
+
 **Performance (Kenyan mobile data)**
 - `next/image` with `sizes`; keep the hero under ~200KB. Prefer Server Components; add `"use client"` only where needed.
 
@@ -57,7 +67,7 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 - [ ] Looks right in dark (default) **and** light.
 - [ ] Works at 375px wide with no horizontal scroll.
 - [ ] Keyboard reachable with a visible focus ring.
-- [ ] `npm run typecheck` and `npm run lint` pass.
+- [ ] `pnpm typecheck` and `pnpm lint` pass.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

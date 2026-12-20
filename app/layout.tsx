@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 
 import "./globals.css"
+import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/sonner"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 // Body + UI: Inter — SF-like, excellent on low-end Android screens, tabular figures for prices.
@@ -27,6 +26,10 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+// Adds `motion` to <html> before first paint when JS runs and reduced motion is off.
+// CSS only hides [data-reveal] elements under `.motion`, so no-JS and reduced-motion users see everything.
+const motionScript = `(function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("motion")}}catch(e){}})()`
 
 export const metadata: Metadata = {
   title: "Barbershop",
@@ -56,12 +59,14 @@ export default function RootLayout({
         fontMono.variable
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body>
+        {/* Toaster and TooltipProvider are NOT global: they cost ~35KB gzip on every page.
+            Mount them where needed (Toaster lazily inside the booking flow, Phase 11). */}
         <ThemeProvider>
-          <TooltipProvider>
-            {children}
-            <Toaster />
-          </TooltipProvider>
+          <SmoothScroll>{children}</SmoothScroll>
         </ThemeProvider>
       </body>
     </html>

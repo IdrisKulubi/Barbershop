@@ -270,6 +270,20 @@
   }
 }
 
+/* ---------- Motion: initial states (see DESIGN.md §11) ----------
+ * Only hidden when <html class="motion"> (JS on, reduced motion off). GSAP reveals them.
+ * Failsafe: if a script never runs, elements become visible after 4s. */
+.motion [data-reveal] {
+  visibility: hidden;
+  animation: motion-failsafe 0s linear 4s forwards;
+}
+
+@keyframes motion-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
