@@ -27,8 +27,8 @@ export function Story() {
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{story.eyebrow}</p>
-            <SplitReveal as="h2" className="type-headline">
-              <span id="story-title">{story.heading}</span>
+            <SplitReveal id="story-title" as="h2" className="type-headline">
+              {story.heading}
             </SplitReveal>
           </div>
 

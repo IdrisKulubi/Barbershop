@@ -6,7 +6,6 @@ import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-reac
 import { ClipReveal, SplitReveal } from "@/components/motion"
 import { Photo } from "@/components/site/photo"
 import { Button } from "@/components/ui/button"
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { gallery, galleryIntro, shop } from "@/lib/content"
 import { gsap } from "@/lib/gsap"
 import { useMotion } from "@/lib/use-motion"
@@ -49,8 +48,8 @@ export function Gallery() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{galleryIntro.eyebrow}</p>
-            <SplitReveal as="h2" className="type-headline">
-              <span id="gallery-title">{galleryIntro.title}</span>
+            <SplitReveal id="gallery-title" as="h2" className="type-headline">
+              {galleryIntro.title}
             </SplitReveal>
           </div>
           {shop.instagram && (
@@ -90,41 +89,57 @@ export function Gallery() {
   )
 }
 
+/**
+ * Native scroll-snap carousel (no carousel library: ~17KB less JS, and it swipes without JS).
+ * Prev / next scroll by one photo; the count follows the scroll position.
+ */
 function MobileGallery() {
-  const [api, setApi] = React.useState<CarouselApi>()
+  const listRef = React.useRef<HTMLUListElement>(null)
   const [selected, setSelected] = React.useState(0)
 
-  React.useEffect(() => {
-    if (!api) return
-    const onSelect = () => setSelected(api.selectedScrollSnap())
-    api.on("select", onSelect)
-    return () => {
-      api.off("select", onSelect)
-    }
-  }, [api])
+  const step = () => {
+    const list = listRef.current
+    const first = list?.children[0] as HTMLElement | undefined
+    const second = list?.children[1] as HTMLElement | undefined
+    return first && second ? second.offsetLeft - first.offsetLeft : (list?.clientWidth ?? 1)
+  }
+
+  const onScroll = () => {
+    const list = listRef.current
+    if (!list) return
+    const atEnd = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2
+    setSelected(atEnd ? gallery.length - 1 : Math.round(list.scrollLeft / step()))
+  }
+
+  const go = (to: number) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    listRef.current?.scrollTo({ left: to * step(), behavior: reduce ? "auto" : "smooth" })
+  }
 
   return (
-    <Carousel setApi={setApi} opts={{ align: "start" }} aria-label="Gallery photos" className="md:hidden">
-      <CarouselContent className="-ml-3">
+    <div className="md:hidden" role="region" aria-roledescription="carousel" aria-label="Gallery photos">
+      <ul
+        ref={listRef}
+        onScroll={onScroll}
+        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {gallery.map((image, i) => (
-          <CarouselItem
+          <li
             key={image.src}
             aria-label={`${i + 1} of ${gallery.length}`}
-            className="basis-5/6 pl-3"
+            className="relative aspect-4/5 w-5/6 shrink-0 snap-start overflow-hidden rounded-4xl border"
           >
-            <div className="relative aspect-4/5 overflow-hidden rounded-4xl border">
-              <Photo image={image} fill sizes="85vw" className="object-cover" />
-            </div>
-          </CarouselItem>
+            <Photo image={image} fill sizes="85vw" className="object-cover" />
+          </li>
         ))}
-      </CarouselContent>
+      </ul>
 
       {/* Prev / count / next. (Nine 44px dots don't fit a 375px screen; this keeps every target full size.) */}
       <div className="mt-4 flex items-center justify-center gap-4">
         <Button
           variant="outline"
           size="icon"
-          onClick={() => api?.scrollPrev()}
+          onClick={() => go(selected - 1)}
           disabled={selected === 0}
           aria-label="Previous photo"
         >
@@ -136,13 +151,13 @@ function MobileGallery() {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => api?.scrollNext()}
+          onClick={() => go(selected + 1)}
           disabled={selected === gallery.length - 1}
           aria-label="Next photo"
         >
           <ChevronRightIcon />
         </Button>
       </div>
-    </Carousel>
+    </div>
   )
 }

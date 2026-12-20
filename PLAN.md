@@ -21,7 +21,7 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | 9 | Barbers, reviews, membership (P1/P2) | ☑ |
 | 10 | Visit us (hours, live status, contacts) | ☑ |
 | 11 | Booking drawer (WhatsApp) | ☑ |
-| 12 | SEO, metadata, OG image, 404 | ☐ |
+| 12 | SEO, metadata, OG image, 404 | ☑ |
 | 13 | QA, performance, accessibility, launch | ☐ |
 
 ---
@@ -306,19 +306,57 @@ Motion demo at `/design-system`.
 - [x] Keyboard: Escape closes, focus returns; step heading gets focus; live "Step n of 5" for screen readers
 - [ ] Clipboard + the real WhatsApp hand-off: check on a phone (the in-app browser blocks both)
 
-## Phase 12: SEO and polish
+## Phase 12: SEO and polish ☑
 
-- `metadata` + `viewport` per route, `opengraph-image.tsx` (`next/og`, Obsidian + brass + serif headline).
-- JSON-LD `HairSalon` in the page from `lib/content.ts`.
-- `app/sitemap.ts`, `app/robots.ts`, branded `not-found.tsx`, favicon/app icons from logo.
+**Built**
+- `lib/site.ts`: `siteUrl` (`NEXT_PUBLIC_SITE_URL`, else Vercel's production URL, else localhost) and `brandHex`
+  (palette hex for generated images and `themeColor`, the only places CSS tokens can't reach).
+- Root `metadata`: `metadataBase`, title template (`%s · Kinyozi Lounge`), local-search description and keywords,
+  canonical, Open Graph (`en_KE`) + Twitter `summary_large_image`, `formatDetection.telephone: false`. Copy in `seo`.
+- `app/opengraph-image.tsx`: 1200×630, Obsidian, brass dot + emphasis word, headline from `hero`. Headline in
+  Instrument Serif from `assets/fonts/InstrumentSerif-Regular.ttf` (OFL 1.1, licence in `assets/fonts/OFL.txt`;
+  Satori can't read next/font's woff2). Small text in the Geist that next/og ships, so serif stays headline-only.
+- JSON-LD `HairSalon` in the home page (`lib/structured-data.ts` + 4 tests): address, phone, hours grouped by equal
+  times, KSh price range, payment, map, socials. Escaped against `</script>`.
+- `app/sitemap.ts`, `app/robots.ts` (disallow /design-system, which is also noindex).
+- `app/not-found.tsx`: "This chair's empty." (noindex, one h1, Home + WhatsApp). Real 404 status.
+- `app/icon.tsx` + `app/apple-icon.tsx`: brass initial on Obsidian, **placeholder until the client has a logo**.
+  Removed the create-next-app `favicon.ico`.
 
-## Phase 13: QA and launch
+**Done when**
+- [x] All routes prerender (`pnpm build`); OG image renders; robots/sitemap/JSON-LD correct; 404 branded
+- [ ] Set `NEXT_PUBLIC_SITE_URL` when the domain is known (sitemap, canonical and OG URLs use it)
+- [ ] Validate JSON-LD in Google's Rich Results Test after deploy (needs a public URL)
+
+## Phase 13: QA and launch (in progress: code QA done, launch steps in `LAUNCH.md`)
 
 - Lighthouse mobile on Vercel preview: meet REQUIREMENTS §8.1 budgets; fix regressions.
 - Test matrix: Chrome Android (real device if possible), iOS Safari, desktop Chrome/Safari/Firefox; widths 360–1440.
 - Reduced motion, JS-off, keyboard-only, screen reader (TalkBack/VoiceOver) passes.
 - Replace all placeholders with client content; final copy review in brand voice.
 - Deploy to Vercel, connect domain, submit sitemap in Google Search Console, update Google Business Profile link.
+
+**QA done here (production build, `next start`)**
+- Widths 360 / 375 / 414 / 768 / 1280 / 1440, dark + light: no horizontal scroll, no console errors, no content
+  left hidden after scrolling.
+- LCP = the h1 at ~180ms, CLS 0 (unthrottled desktop pane; real numbers need Lighthouse on the preview).
+- JS-off: every section's content is in the server HTML; nothing is hidden without the `motion` class.
+- DOM audit: 1 h1, no heading-level skips, all 37 images have alt, no unnamed controls, landmarks present.
+
+**Fixed**
+- JS on `/`: **308KB → 282KB gzip**. Mobile menu (Base UI dialog/focus trap/scroll lock) moved to
+  `components/site/mobile-menu.tsx`, loaded on first touch of the menu button. Gallery carousel rewritten with
+  native CSS scroll-snap (embla removed from the page; it also swipes without JS).
+- Duplicate ids: SplitText clones an inline `<span id>` when a heading wraps, so `aria-labelledby` was ambiguous.
+  `SplitReveal` now takes `id` and puts it on the heading (all 7 sections updated).
+- Header at 768–1023px overflowed the pill by 4px: full nav now from `lg`; tablets get the menu button + Book.
+- Header logo link 24px tall → 44px tap target.
+
+**Open**
+- [x] JS budget: 282KB vs 260KB. Framework (Next 16 + React) is ~175KB, GSAP + plugins ~46KB; the rest is the
+      sections. Idris chose to keep every feature and raise the budget to **290KB** (REQUIREMENTS §8.1). New code
+      that adds to the first load must fit under it; load anything optional on demand (like the menu and booking).
+- [ ] Everything in `LAUNCH.md` (client content, deploy, real-device and screen-reader QA).
 
 ---
 

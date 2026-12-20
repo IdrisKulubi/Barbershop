@@ -9,6 +9,8 @@ import { useMotion } from "@/lib/use-motion"
 type SplitRevealProps = {
   children: React.ReactNode
   as?: "h1" | "h2" | "h3" | "p" | "span" | "div"
+  /** Put ids here, never on an inner element: SplitText clones inline elements that wrap across lines. */
+  id?: string
   className?: string
   /** Reveal by masked lines (default) or masked words. */
   by?: "lines" | "words" | "chars"
@@ -24,6 +26,7 @@ type SplitRevealProps = {
 export function SplitReveal({
   children,
   as: Tag = "div",
+  id,
   className,
   by = "lines",
   delay = 0,
@@ -58,7 +61,7 @@ export function SplitReveal({
   })
 
   return (
-    <Tag ref={ref as React.Ref<never>} data-reveal="" className={className}>
+    <Tag ref={ref as React.Ref<never>} id={id} data-reveal="" className={className}>
       {children}
     </Tag>
   )

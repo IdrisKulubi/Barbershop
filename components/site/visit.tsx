@@ -26,8 +26,8 @@ export function Visit() {
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{visitIntro.eyebrow}</p>
-            <SplitReveal as="h2" className="type-headline">
-              <span id="visit-title">{visitIntro.title}</span>
+            <SplitReveal id="visit-title" as="h2" className="type-headline">
+              {visitIntro.title}
             </SplitReveal>
           </div>
 

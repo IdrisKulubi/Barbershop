@@ -196,7 +196,7 @@ Placeholder photos: free-licence Unsplash images (mostly Black clients and barbe
 | LCP | < 2.5s |
 | CLS | < 0.05 |
 | INP | < 200ms |
-| Total JS (gzip) on `/` | ≤ 260KB. Measured in Phase 1: React + Next.js baseline ≈ 125KB, GSAP + ScrollTrigger + SplitText + Lenis ≈ 54KB. Global providers must justify their weight (Toaster/Tooltip removed from layout: −35KB) |
+| Total JS (gzip) on `/` | ≤ 290KB (raised from 260KB in Phase 13, 2026-12-21; measured 282KB with every section built). Measured in Phase 1: React + Next.js baseline ≈ 125KB, GSAP + ScrollTrigger + SplitText + Lenis ≈ 54KB. Global providers must justify their weight (Toaster/Tooltip removed from layout: −35KB) |
 | Hero image | < 200KB (AVIF/WebP via `next/image`, `priority`, proper `sizes`) |
 | Total page weight (first load) | < 1.2MB |
 

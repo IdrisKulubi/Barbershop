@@ -18,8 +18,8 @@ export function Categories() {
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 md:gap-14 md:px-8 md:py-32">
         <div className="flex flex-col gap-3">
           <p className="type-eyebrow text-muted-foreground">{categoriesIntro.eyebrow}</p>
-          <SplitReveal as="h2" className="type-headline max-w-xl">
-            <span id="categories-title">{categoriesIntro.title}</span>
+          <SplitReveal id="categories-title" as="h2" className="type-headline max-w-xl">
+            {categoriesIntro.title}
           </SplitReveal>
         </div>
 

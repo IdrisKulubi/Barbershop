@@ -12,10 +12,16 @@ import { ServicesMarquee } from "@/components/site/services-marquee"
 import { Statement } from "@/components/site/statement"
 import { Story } from "@/components/site/story"
 import { Visit } from "@/components/site/visit"
+import { siteUrl } from "@/lib/site"
+import { localBusinessJsonLd, serializeJsonLd } from "@/lib/structured-data"
 
 export default function Page() {
   return (
     <BookingProvider>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(localBusinessJsonLd(siteUrl)) }}
+      />
       <div id="top" />
       <SiteHeader />
 

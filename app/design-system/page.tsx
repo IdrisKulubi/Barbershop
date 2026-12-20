@@ -20,7 +20,7 @@ import { ContentCheck } from "./content-check"
 import { MotionShowcase } from "./motion-showcase"
 
 export const metadata: Metadata = {
-  title: "Design system · Barbershop",
+  title: "Design system",
   robots: { index: false },
 }
 

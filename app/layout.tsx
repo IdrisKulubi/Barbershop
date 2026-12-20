@@ -4,6 +4,8 @@ import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 import "./globals.css"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { ThemeProvider } from "@/components/theme-provider"
+import { seo, shop } from "@/lib/content"
+import { brandHex, siteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 // Body + UI: Inter — SF-like, excellent on low-end Android screens, tabular figures for prices.
@@ -32,14 +34,29 @@ const fontMono = Geist_Mono({
 const motionScript = `(function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("motion")}}catch(e){}})()`
 
 export const metadata: Metadata = {
-  title: "Barbershop",
-  description: "Premium cuts, beard sculpting and hot towel shaves.",
+  metadataBase: new URL(siteUrl),
+  title: { default: seo.title, template: `%s · ${shop.name}` },
+  description: seo.description,
+  keywords: seo.keywords,
+  applicationName: shop.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_KE",
+    url: "/",
+    siteName: shop.name,
+    title: seo.title,
+    description: seo.description,
+  },
+  twitter: { card: "summary_large_image", title: seo.title, description: seo.description },
+  // Phone numbers are real links already; stop iOS from restyling them.
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f2eb" },
+    { media: "(prefers-color-scheme: dark)", color: brandHex.obsidian },
+    { media: "(prefers-color-scheme: light)", color: brandHex.paper },
   ],
 }
 

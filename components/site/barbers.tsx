@@ -14,8 +14,8 @@ export function Barbers() {
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 md:gap-14 md:px-8 md:py-32">
         <div className="flex flex-col gap-3">
           <p className="type-eyebrow text-muted-foreground">{barbersIntro.eyebrow}</p>
-          <SplitReveal as="h2" className="type-headline">
-            <span id="barbers-title">{barbersIntro.title}</span>
+          <SplitReveal id="barbers-title" as="h2" className="type-headline">
+            {barbersIntro.title}
           </SplitReveal>
         </div>
 

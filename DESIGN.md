@@ -88,6 +88,8 @@ If this file and `globals.css` ever disagree, **this file wins**. Fix the CSS.
 | Bronze | `#7A5A2B` | `bg-primary`, `text-brand` (light) | The single accent (light mode). |
 | M-Pesa green | `#39B54A` | `bg-mpesa` + `text-mpesa-foreground` | The M-Pesa payment button. Nothing else. |
 
+Generated images (`next/og`: share image, icons) and `viewport.themeColor` can't use CSS variables. They take hex from `brandHex` in `lib/site.ts`, which mirrors this table. Nowhere else.
+
 ### 1.2 Proportion (the 70 / 20 / 5 / 5 rule)
 
 - **~70%** Obsidian surfaces (background + card)

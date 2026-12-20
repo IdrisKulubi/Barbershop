@@ -77,8 +77,8 @@ export function Services() {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{servicesIntro.eyebrow}</p>
-            <SplitReveal as="h2" className="type-headline max-w-xl">
-              <span id="services-title">{servicesIntro.title}</span>
+            <SplitReveal id="services-title" as="h2" className="type-headline max-w-xl">
+              {servicesIntro.title}
             </SplitReveal>
           </div>
 

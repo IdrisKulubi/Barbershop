@@ -43,8 +43,8 @@ export function Reviews() {
     <section id="reviews" aria-labelledby="reviews-title" className="overflow-hidden border-t">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 pt-20 md:px-8 md:pt-32">
         <p className="type-eyebrow text-muted-foreground">{reviewsIntro.eyebrow}</p>
-        <SplitReveal as="h2" className="type-headline">
-          <span id="reviews-title">{reviewsIntro.title}</span>
+        <SplitReveal id="reviews-title" as="h2" className="type-headline">
+          {reviewsIntro.title}
         </SplitReveal>
       </div>
 

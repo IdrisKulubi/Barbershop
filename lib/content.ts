@@ -131,6 +131,24 @@ export const visitIntro = {
   photo: photos.shopFloor,
 }
 
+// ---------- SEO (REQUIREMENTS §8.3) ----------
+
+export const seo = {
+  /** <title> of the home page; other pages use "<page> · Kinyozi Lounge". */
+  title: "Kinyozi Lounge · Barber in Westlands, Nairobi",
+  description:
+    "Skin fades, beard sculpting and hot towel shaves in Westlands, Nairobi. Clear KSh prices, open 7 days. Book a chair on WhatsApp.",
+  keywords: ["barber Westlands", "barbershop Nairobi", "skin fade Nairobi", "beard trim Nairobi", "hot towel shave"],
+}
+
+export const notFoundCopy = {
+  eyebrow: "404",
+  title: "This chair's empty.",
+  body: "The page you wanted isn't here. It may have moved, or the link has a typo.",
+  home: "Back to the shop",
+  whatsapp: "Ask us on WhatsApp",
+}
+
 // ---------- Booking (REQUIREMENTS §5) ----------
 
 export const bookingCopy = {
