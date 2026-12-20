@@ -14,10 +14,15 @@ function subscribe(callback: () => void) {
 const getMinute = () => Math.floor(Date.now() / 60_000)
 const getServerMinute = () => null
 
+/** Live open status in the shop's timezone. `null` until hydrated (the page is static). */
+export function useOpenStatus() {
+  const minute = React.useSyncExternalStore(subscribe, getMinute, getServerMinute)
+  return minute === null ? null : getOpenStatus(new Date(minute * 60_000), shop.hours, shop.timezone)
+}
+
 /** "Open now · until 9pm" / "Opens tomorrow at 8am". Live, in the shop's timezone. */
 export function OpenStatus({ className }: { className?: string }) {
-  const minute = React.useSyncExternalStore(subscribe, getMinute, getServerMinute)
-  const status = minute === null ? null : getOpenStatus(new Date(minute * 60_000), shop.hours, shop.timezone)
+  const status = useOpenStatus()
 
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>

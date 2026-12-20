@@ -23,3 +23,17 @@ describe("services", () => {
     expect(new Set(services.map((s) => s.id)).size).toBe(services.length)
   })
 })
+
+describe("gallery", () => {
+  it("has 9–12 photos, none repeated from the hero or category tiles, all with alt text", async () => {
+    const { gallery, photos } = await import("@/lib/content")
+    expect(gallery.length).toBeGreaterThanOrEqual(9)
+    expect(gallery.length).toBeLessThanOrEqual(12)
+    const onPage = new Set([photos.hero.src, ...categoryTiles.map((t) => t.image.src)])
+    for (const img of gallery) {
+      expect(onPage.has(img.src)).toBe(false)
+      expect(img.alt.length).toBeGreaterThan(10)
+    }
+    expect(new Set(gallery.map((g) => g.src)).size).toBe(gallery.length)
+  })
+})

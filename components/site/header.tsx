@@ -149,7 +149,7 @@ export function SiteHeader() {
 
               <SheetFooter className="gap-4">
                 <OpenStatus className="type-caption text-muted-foreground" />
-                <BookButton size="lg" className="w-full" onClick={onMenuLinkClick} />
+                <BookButton size="lg" className="w-full" onClick={() => setMenuOpen(false)} />
               </SheetFooter>
             </SheetContent>
           </Sheet>

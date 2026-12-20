@@ -116,6 +116,49 @@ export const shop: Shop = {
   placeholder: true,
 }
 
+// ---------- Visit (S11) ----------
+
+export const visitIntro = {
+  eyebrow: "Visit us",
+  title: "Find the chair.",
+  directions: "Get directions",
+  hoursTitle: "Opening hours",
+  contactTitle: "Talk to us",
+  whatsapp: "WhatsApp us",
+  call: "Call",
+  mpesaLabel: "M-Pesa till",
+  mpesaNote: "Pay by M-Pesa, card or cash.",
+  photo: photos.shopFloor,
+}
+
+// ---------- Booking (REQUIREMENTS §5) ----------
+
+export const bookingCopy = {
+  title: "Book a chair",
+  description: "Pick a service and a time. You'll send the request on WhatsApp and we confirm it there.",
+  steps: ["Service", "Date", "Time", "Details", "Send"],
+  serviceLegend: "Choose a service",
+  barberLegend: "Barber",
+  anyBarber: "Any barber",
+  dateLegend: "Choose a day",
+  timeLegend: "Choose a time",
+  noSlots: "No times left on this day. Try another day.",
+  nameLabel: "Your name",
+  phoneLabel: "Phone number",
+  phoneHint: "Kenyan mobile, e.g. 0712 345 678",
+  nameError: "Enter your name.",
+  phoneError: "Enter a Kenyan mobile number, like 0712 345 678 or +254 712 345 678.",
+  reviewNote: "Nothing is booked until we reply on WhatsApp. Pay at the shop: M-Pesa, card or cash.",
+  next: "Continue",
+  back: "Back",
+  send: "Send on WhatsApp",
+  call: "Call instead",
+  copy: "Copy message",
+  copied: "Message copied",
+  copyFailed: "Couldn't copy here. Use Send on WhatsApp or call us instead.",
+  toastSent: "Opening WhatsApp. We'll confirm your slot there.",
+}
+
 // ---------- Services ----------
 
 export const serviceCategories: { id: ServiceCategory; label: string }[] = [
@@ -252,22 +295,31 @@ export const statement = "A good cut changes how you walk into a room."
 
 // ---------- Gallery ----------
 
+export const galleryIntro = {
+  eyebrow: "Gallery",
+  title: "Fresh off the chair.",
+  cta: "More on Instagram",
+}
+
+/** 9–12 photos. Don't repeat the hero or category-tile photos: they're already on the page. */
 export const gallery: ImageRef[] = [
-  photos.hero,
   unsplash("photo-1599351431202-1e0f0137899a", "Barber tidying a client's sideburn with a straight razor", "Agustin Fernandez"),
   unsplash("photo-1686671805337-7d8aa64b965f", "Barber at work on a client in a busy shop", "Ato Aikins"),
   unsplash("photo-1640301133857-c4bc5789c1bb", "Barber leaning in to perfect a fade", "Mitchell Orr"),
-  photos.catShave,
   unsplash("photo-1672642150228-3fcd5826ec26", "Close-up of clippers detailing the back of a fade", "Redd Francisco"),
   unsplash("photo-1787616291784-0de8970e3ad4", "Freehand design being cut into a curly fade", "John Rodriguez"),
   unsplash("photo-1593702275687-f8b402bf1fb5", "Barber in a white shirt cutting a client's hair", "Michael DeMoya"),
   photos.storyChairs,
   unsplash("photo-1648221122323-572c13a31663", "Barber tapering the neckline with a trimmer", "Tá Focando"),
   unsplash("photo-1635273051937-a0ddef9573b6", "Barber in a hat finishing a client's pompadour", "Salah Regouane"),
-  photos.catCuts,
 ]
 
 // ---------- Barbers (placeholders) ----------
+
+export const barbersIntro = {
+  eyebrow: "The team",
+  title: "The hands behind the cuts.",
+}
 
 export const barbers: Barber[] = [
   {
@@ -291,6 +343,11 @@ export const barbers: Barber[] = [
 ]
 
 // ---------- Reviews (SAMPLE TEXT, never ship: replace with real Google reviews, with permission) ----------
+
+export const reviewsIntro = {
+  eyebrow: "Reviews",
+  title: "What clients say.",
+}
 
 export const reviews: (Review & { placeholder: true })[] = [
   { name: "Sample client A", rating: 5, text: "Sample review text. Replace with a real Google review.", source: "Google", placeholder: true },

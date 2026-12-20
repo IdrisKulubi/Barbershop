@@ -93,7 +93,7 @@ If this file and `globals.css` ever disagree, **this file wins**. Fix the CSS.
 - **~70%** Obsidian surfaces (background + card)
 - **~20%** Bone text and photography
 - **~5%** Stone secondary text and hairlines
-- **≤5%** Brass. Book buttons, price highlights, active/selected state, focus ring. **That's all.**
+- **≤5%** Brass. Book buttons, price highlights, active/selected state, focus ring, filled rating stars (always with "n out of 5" text). **That's all.**
 
 If a screen looks "gold", it's wrong. Brass only works because it's rare.
 
@@ -304,4 +304,6 @@ The hero intro is CSS keyframes (`globals.css`, under `.motion`) so it plays on 
 6. SplitText: `autoSplit: true`, animate in `onSplit`, never on text that contains links.
 7. Loops (marquee, reviews) pause offscreen, on hover and on focus, and stop for reduced motion.
 8. Brass never animates on its own (no pulsing gold). Motion draws the eye to content, not to colour.
+9. "Play once" means `toggleActions: "play complete none none"`, never `once: true`: a trigger that kills itself during a refresh crashes ScrollTrigger after a breakpoint change, and `complete` on leave makes sure content jumped past (anchor link, fast fling) is never left hidden. Never create a ScrollTrigger on an element that isn't rendered (`display: none`, e.g. inside `hidden md:flex`). It breaks ScrollTrigger's refresh for the whole page. Check `el.getClientRects().length` and skip; `useMotion` re-runs at the 768px breakpoint, which is when those layouts appear.
+10. Reveals use `fromTo` with explicit end values, not `from`. `from` reads resting values off the page, and anything with a CSS transition (every shadcn Button) can report a mid-fade value, so it reveals to invisible.
 

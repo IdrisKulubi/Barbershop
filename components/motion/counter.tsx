@@ -42,7 +42,7 @@ export function Counter({ to, prefix = "", suffix = "", decimals = 0, className 
       n: to,
       duration: durations.hero * 1.5,
       ease: ease.soft,
-      scrollTrigger: { trigger: el, start: trigger.start, once: true },
+      scrollTrigger: { trigger: el, start: trigger.start, toggleActions: "play complete none none" },
       onUpdate: () => {
         value.textContent = `${prefix}${format(state.n, decimals)}${suffix}`
       },

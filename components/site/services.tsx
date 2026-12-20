@@ -49,7 +49,8 @@ export function Services() {
 
       const triggers = ScrollTrigger.batch("[data-service-card]", {
         start: trigger.start,
-        once: true,
+        // No `once`: a self-killing trigger breaks ScrollTrigger's refresh after a breakpoint change. Re-entering just
+        // tweens to the values the cards already have.
         onEnter: reveal,
         // Already scrolled past (e.g. a deep link): show without waiting.
         onLeave: (batch) => gsap.set(batch, { autoAlpha: 1, y: 0 }),

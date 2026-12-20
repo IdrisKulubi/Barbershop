@@ -36,14 +36,17 @@ export function Reveal({
     const targets = stagger ? Array.from(el.children) : [el]
     if (stagger) gsap.set(el, { autoAlpha: 1 })
 
-    gsap.from(targets, {
-      autoAlpha: 0,
-      y: mobile ? distance.mobile : distance.desktop,
+    // fromTo, not from: `from` reads the resting values off the page, and an element with a CSS transition
+    // (e.g. Button's `transition-all`) reports a mid-fade opacity of 0 when the reveal is rebuilt, so it would
+    // "reveal" to invisible.
+    gsap.fromTo(targets, { autoAlpha: 0, y: mobile ? distance.mobile : distance.desktop }, {
+      autoAlpha: 1,
+      y: 0,
       duration: duration.slow,
       ease: ease.out,
       stagger: stagger ? staggerToken.items : 0,
       delay,
-      scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, once: true },
+      scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, toggleActions: "play complete none none" },
     })
   })
 

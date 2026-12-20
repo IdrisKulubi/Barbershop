@@ -49,7 +49,7 @@ export function SplitReveal({
           ease: ease.out,
           stagger: by === "chars" ? stagger.chars : stagger.text,
           delay,
-          scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, once: true },
+          scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, toggleActions: "play complete none none" },
         })
       },
     })

@@ -32,13 +32,16 @@ export function ClipReveal({
     const el = ref.current
     if (!el) return
     gsap.set(el, { autoAlpha: 1 })
-    if (reduce) return
+    // Not rendered (e.g. inside a `hidden md:flex` desktop-only layout): a ScrollTrigger on a display:none element
+    // has start/end 0 and crashes ScrollTrigger's refresh when other triggers are created. Skip it; useMotion
+    // re-runs at the breakpoint, which is when such layouts appear.
+    if (reduce || el.getClientRects().length === 0) return
 
     const inset = mobile ? 6 : 12
     const inner = el.firstElementChild
     const tl = gsap.timeline({
       delay,
-      scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, once: true },
+      scrollTrigger: immediate ? undefined : { trigger: el, start: trigger.start, toggleActions: "play complete none none" },
     })
 
     tl.fromTo(

@@ -27,10 +27,20 @@ export function useMotion(
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
+      let initialised = false
       mm.add(media, (context) => {
         const c = context.conditions as MotionConditions
-        return setup(c)
+        // First match: run now, so hidden/initial states are set before the first paint.
+        if (!initialised) return setup(c)
+        // Breakpoint/reduced-motion change: every component reverts and rebuilds in the same tick. Creating
+        // ScrollTriggers mid-cascade (especially below a pinned section) can crash ScrollTrigger's refresh
+        // ("reading 'end'"), so rebuild one frame later. context.add keeps the new animations and the returned
+        // cleanup owned by this context, so reverting still works.
+        const run = context.add("rebuild", () => setup(c))
+        const id = requestAnimationFrame(() => run())
+        return () => cancelAnimationFrame(id)
       })
+      initialised = true
       return () => mm.revert()
     },
     { scope, dependencies, revertOnUpdate: true }

@@ -17,10 +17,10 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | 5 | Categories + marquee | ☑ |
 | 6 | Services & prices | ☑ |
 | 7 | Story + statement | ☑ |
-| 8 | Gallery | ☐ |
-| 9 | Barbers, reviews, membership (P1/P2) | ☐ |
-| 10 | Visit us (hours, live status, contacts) | ☐ |
-| 11 | Booking drawer (WhatsApp) | ☐ |
+| 8 | Gallery | ☑ |
+| 9 | Barbers, reviews, membership (P1/P2) | ☑ |
+| 10 | Visit us (hours, live status, contacts) | ☑ |
+| 11 | Booking drawer (WhatsApp) | ☑ |
 | 12 | SEO, metadata, OG image, 404 | ☐ |
 | 13 | QA, performance, accessibility, launch | ☐ |
 
@@ -205,47 +205,106 @@ Motion demo at `/design-system`.
 - [x] Counters end on their final values; screen readers get the final value only
 - [x] 375px: no pin, no horizontal scroll; light mode checked
 
-## Phase 8: Gallery
+## Phase 8: Gallery ☑
 
-**Build**
-- Heading + 3-column masonry (desktop) of 9–12 images; `Carousel` (mobile) with snap and dots; every image has real `alt`.
-- Optional: tap opens `Dialog` lightbox (with `DialogTitle` = image alt).
-
-**Motion**
-- Desktop: columns move at different speeds (`yPercent` −8 / 0 / +8, scrub). Images clip-reveal as they enter.
-- Mobile: no scroll animation; carousel only.
-
-## Phase 9: Barbers, reviews, membership (P1/P2)
-
-- Barbers: 3–4 cards, hover reveals specialty; "Book with Kevin" opens drawer preselected.
-- Reviews: slow marquee of review cards; pauses on hover/focus; static grid for reduced motion. Stars with text ("5 out of 5").
-- Membership band (`dark bg-forest`): plan, perks list, CTA. Band clip reveal, perks stagger.
-- Ship P1 now; P2 (membership) only if the client offers memberships.
-
-## Phase 10: Visit us
-
-**Build**
-- Address + "Get directions" (Google Maps URL), hours table (today highlighted with `text-brand` + "Today" label), live status `Badge`
-  from `getOpenStatus`, WhatsApp (`wa.me`), call (`tel:`), M-Pesa till displayed with copy button.
-- Static map image or styled block (no heavy embedded map iframe on first load; load iframe on tap if wanted).
+**Built**
+- `components/site/gallery.tsx` (S7, `#gallery`): eyebrow + `SplitReveal` heading ("Fresh off the chair."), outline
+  "More on Instagram" link. Desktop (md+): 3 masonry columns (aspect 4:5 / 1:1 / 3:4 cycling, middle column offset).
+  Mobile: `Carousel` (5/6-width slides, snap) with Previous / "n / 9" (polite live region) / Next, all 44px.
+- Gallery trimmed to 9 photos: the hero and both category-tile photos were removed (already on the page).
+  Test: 9–12 photos, unique, none repeated from hero/tiles, real alt text. Copy in `galleryIntro`.
+- Lightbox (optional in the plan): skipped for now. Parking lot.
 
 **Motion**
-- Rows stagger in; status badge pulses once (scale 1 → 1.06 → 1).
-
-## Phase 11: Booking drawer
-
-**Build** (REQUIREMENTS §5)
-- `components/booking/booking-provider.tsx`: context with `open(serviceId?)` so any Book button can open it.
-- Mount `<Toaster />` here, lazily (`next/dynamic`), not in the root layout (bundle budget).
-- `Drawer` on mobile / `Dialog` on ≥ md; steps: Service → Date (`Calendar`) → Time (`ToggleGroup`) → Details (`Field`s) → Review & "Send on WhatsApp".
-- Build the message, `encodeURIComponent`, open `wa.me`. Fallbacks: Call, Copy message. Toast on send.
-- Validation with visible text errors + `aria-invalid`; Kenyan phone formats.
-
-**Motion**
-- Step transitions: slide/fade 0.25s (`power3.inOut`); progress indicator animates width via `scaleX`.
+- Desktop: each image `ClipReveal`; outer columns drift −8% / +8% (scrubbed), middle still. Mobile: none.
 
 **Done when**
-- [ ] Every service → correct message; closed days and past slots disabled; works with keyboard and screen reader
+- [x] Desktop drift + clip reveals work; 375px carousel works by tap and keyboard; no horizontal scroll; light checked
+- [x] Crossing the 768px breakpoint (rotate a tablet) throws no errors and rebuilds every animation (pin included)
+
+**Bug found and fixed (affects every phase)**
+- Crossing 768px crashed ScrollTrigger (`Cannot read properties of undefined (reading 'end')`) and left the Statement
+  unpinned. Cause: `ClipReveal` created ScrollTriggers on images inside the `display:none` desktop gallery on mobile
+  (start/end 0), which breaks ScrollTrigger's refresh when other triggers are created.
+  Fixes: `ClipReveal` skips elements that aren't rendered (`getClientRects().length === 0`); `useMotion` rebuilds one
+  frame after a media change instead of mid-cascade. Rule added to DESIGN.md §11.
+
+## Phase 9: Barbers, reviews, membership (P1/P2) ☑ (P1 shipped; membership deferred)
+
+**Built**
+- `components/site/barbers.tsx` (S8, `#barbers`): 3 barbers (3:4 photo, name, specialty, outline "Book with Kevin").
+  `BookButton` gained `barberId` (`data-barber`) so the Phase 11 drawer can preselect the barber.
+  Specialty sits on the photo: on a mouse it slides in on hover/focus and the photo lifts; on touch it is always shown.
+- `components/site/reviews.tsx` (S10, `#reviews`): slow `Marquee` (60s, no scroll boost) of review cards; pauses on
+  hover/focus/offscreen. Stars in brass with sr-only "5 out of 5 stars". Reduced motion: a static grid instead.
+- Copy in `barbersIntro` / `reviewsIntro`. DESIGN.md §1 brass list now includes filled rating stars.
+- **Reviews are still sample text** (`placeholder: true`). Must be replaced with real Google reviews, with permission,
+  before launch.
+- Membership band (P2): **not built**. Only if the client offers memberships (open question for the client).
+
+**Motion**
+- Barbers: staggered `Reveal`. Reviews: marquee. No new bespoke timelines.
+
+**Done when**
+- [x] Desktop 3-col / 375px 1-col, no horizontal scroll, Book buttons 44px, light checked
+- [x] Marquee moves, pauses on hover/focus; stars have text
+- [ ] Reduced-motion static grid: built with `motion-reduce:`, not yet checked in DevTools (same open item as Phase 1)
+
+**Bug found and fixed (affects every phase)**
+- The breakpoint crash came back when the page was scrolled past "play once" reveals. Cause: `once: true` triggers
+  kill themselves inside ScrollTrigger's refresh loop, shrinking its trigger list mid-loop. All primitives now use
+  `toggleActions: "play none none none"`; the Services batch dropped `once`. Rule 9 in DESIGN.md §11 updated.
+  Verified: scrolled to the bottom, crossed 768px twice, no errors, pin and reveals intact.
+
+## Phase 10: Visit us ☑
+
+**Built**
+- `components/site/visit.tsx` (S11, `#visit`), replacing the last section shell (`upcoming` removed from `app/page.tsx`).
+  - Left: heading + shop photo (`photos.shopFloor`) with the address and an outline "Get directions" (Google Maps,
+    new tab, sr-only "opens Google Maps"). No map iframe, to save data.
+  - Right: "Opening hours" with a live `OpenStatus` badge; 7 rows, today in `text-brand` plus a "Today" badge
+    (client-only; shown after hydration). "Talk to us": WhatsApp + call (`tel:`). M-Pesa till card with a Copy
+    button (aria-label and a polite live region announce "Till number copied").
+- `OpenStatus` now also exports `useOpenStatus()`. Copy in `visitIntro`.
+- "Get directions" is outline, not brass: the header's "Book a chair" is already the brass button in this viewport.
+
+**Motion**
+- Hours rows and contact buttons stagger in (`Reveal`); the status badge pulses once (1 → 1.06 → 1).
+
+**Done when**
+- [x] Desktop 2-col / 375px 1-col, no horizontal scroll, all actions 44px, light checked; mobile book bar hides here
+- [ ] Copy-to-clipboard: wired, but the in-app browser blocks the clipboard, so check on a real phone
+
+**Bugs found and fixed (affect every phase)**
+- Reveals now use `toggleActions: "play complete none none"`: jumping past one (anchor link, fast fling) finishes it
+  instead of leaving it hidden.
+- `Reveal` uses `fromTo` with explicit end values. `from` read Button's mid-transition opacity (0) when the reveal was
+  rebuilt (React dev double-effects, breakpoint change), so buttons "revealed" to invisible.
+
+## Phase 11: Booking drawer ☑
+
+**Built** (REQUIREMENTS §5)
+- `lib/booking.ts` + tests (21 new): shop-timezone dates (`shopToday`, `dayOfKey`, `addDays`), `isBookableDay`
+  (today → +30 days, open days only), `slotsFor` (30-min starts until the service still fits; today's slots within
+  30 min of now disabled), `normalizeKenyanPhone` (07/01/+2547/+2541/2547…, spaces/dashes), `buildBookingMessage`,
+  `whatsappLink`.
+- `components/booking/booking-provider.tsx`: `BookingProvider` + `useBooking().open({ serviceId, barberId, opener })`.
+  The flow (`booking-dialog.tsx`: Dialog/Drawer, Calendar, sonner `Toaster`) is `next/dynamic`, downloaded on first tap.
+- `BookButton` is now a client component that opens the flow (preselecting service/barber) and still links to
+  `#services` without JS or outside the provider (/design-system). Mobile menu Book closes the sheet and opens it.
+- Flow: Service (+ optional barber) → Date (`Calendar`, 44px days, closed/past/out-of-window disabled) → Time
+  (`ToggleGroup`, 44px) → Details (`Field`s, text errors + `aria-invalid`, focus to the first invalid field) →
+  Check and send: summary, "Send on WhatsApp" (wa.me link, new tab, toast), "Call instead", "Copy message".
+- A preselected service skips to Date. Focus returns to the opening button on close (`finalFocus`).
+- Copy in `bookingCopy`. Nothing is stored or sent anywhere except the visitor's own WhatsApp.
+
+**Motion**
+- Step change: slide/fade 0.25s `power3.inOut` (direction-aware). Progress bar `scaleX`. Reduced motion: instant.
+
+**Done when**
+- [x] Every service → correct message (unit-tested + checked in browser); closed days and past slots disabled
+- [x] Keyboard: Escape closes, focus returns; step heading gets focus; live "Step n of 5" for screen readers
+- [ ] Clipboard + the real WhatsApp hand-off: check on a phone (the in-app browser blocks both)
 
 ## Phase 12: SEO and polish
 
