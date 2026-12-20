@@ -11,7 +11,7 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | --- | --- | --- |
 | 0 | Project setup, tokens, DESIGN.md | ☑ |
 | 1 | Motion foundation (GSAP + Lenis + primitives) | ☑ |
-| 2 | Content model + placeholder assets | ☐ |
+| 2 | Content model + placeholder assets | ☑ |
 | 3 | Shell: nav, mobile menu, footer, mobile book bar | ☐ |
 | 4 | Hero + intro timeline | ☐ |
 | 5 | Categories + marquee | ☐ |
@@ -60,17 +60,30 @@ Done: Next.js 16 + shadcn `base-luma` + 30 components, palette in `app/globals.c
 `components/motion/*` (SmoothScroll + 8 primitives, barrel `components/motion/index.ts`), motion head script + `.motion [data-reveal]` CSS with a 4s failsafe,
 Motion demo at `/design-system`.
 
-## Phase 2: Content model + placeholders
+## Phase 2: Content model + placeholders ☑
 
-**Build**
-- `lib/content.ts`: types from REQUIREMENTS §6 + placeholder data (realistic Nairobi services and KSh prices, e.g. Haircut KSh 1,000 · Skin fade KSh 1,500 · Beard sculpt KSh 800 · Hot towel shave KSh 1,200 · Kids' cut KSh 700 · Signature package KSh 3,000). Mark `placeholder: true`.
-- `lib/hours.ts`: `getOpenStatus(now, hours, "Africa/Nairobi")` → `{ open: boolean; label: "Open now · until 9pm" | "Opens tomorrow at 9am" }` + unit tests if we add a test runner (Vitest).
-- `public/images/placeholder/*`: 15–20 free-licence photos, resized (max 2000px), AVIF/WebP.
-- `lib/format.ts`: `formatKsh(1500)` → `KSh 1,500`.
+**Built**
+- `lib/content.ts`: typed `shop`, `services` (11, real-feeling Nairobi KSh prices), `serviceCategories`, `story` + `stats`,
+  `statement`, `gallery` (12), `barbers` (3), `reviews` (SAMPLE text only), `nav`, `marqueeItems`, `photos`, and `listPlaceholders()`.
+- `lib/format.ts`: `formatKsh` (`KSh 1,500`, non-breaking space), `formatDuration`, `formatTime` (`9pm`, `8:30am`), `formatPhone`.
+- `lib/hours.ts`: `getOpenStatus(now, hours, "Africa/Nairobi")` + `zonedNow`, `DAYS`, `DAY_LABEL`.
+- Vitest (`pnpm test`): 12 tests for hours (timezone, open/close boundaries, closed day, weekend → Monday) and formatting.
+- `components/site/photo.tsx`: `<Photo image={…}>`, the only way to render a content photo. Unsplash placeholders use their CDN
+  (resized, AVIF/WebP, q=60) instead of being downloaded into `public/`; client photos in `public/` go through the Next optimizer.
+- `components/site/open-status.tsx`: live "Open now · until 9pm" badge (client-side, ticks each minute, reserves width before hydration).
+- `next.config.ts`: `images.formats` avif/webp, `qualities: [60, 75]` (required in Next 16), Unsplash `remotePatterns`.
+- `/design-system` → "Content" section: shop, hours, price list, every photo (26), and the outstanding placeholder list.
+- Home placeholder now reads from content (hero photo, area, live status, tagline).
 
 **Done when**
-- [ ] Changing a price in `lib/content.ts` is the only edit needed to update it everywhere
-- [ ] Open-status function correct for: before opening, during, after close, closed day, Sunday → Monday
+- [x] Changing a price in `lib/content.ts` is the only edit needed to update it everywhere
+- [x] Open-status correct for: before opening, at open, at close, after close, closed day, Saturday → Monday (unit tests)
+- [x] All 26 photos load (browser-checked); thumbnails ≈ 14KB each
+
+**Notes for later phases**
+- Next 16: `priority` on `<Image>` is deprecated → use `preload`.
+- Hero photo via Unsplash: 157KB at 1080w (OK), **339KB at 1920w (over the 200KB budget)**. Phase 4: use `quality={50}` and/or cap `sizes` for the hero.
+- Reviews are sample text and the shop name "Kinyozi Lounge", phone and till are placeholders. `listPlaceholders()` must return `[]` before launch.
 
 ## Phase 3: Shell
 
@@ -93,7 +106,7 @@ Motion demo at `/design-system`.
 ## Phase 4: Hero (signature moment #1)
 
 **Build**
-- Full-viewport (`min-h-svh`) section: photo (`next/image priority`, warm grade), bottom scrim, eyebrow (location · open status chip),
+- Full-viewport (`min-h-svh`) section: photo (`<Photo preload>`, warm grade, keep ≤ 200KB at desktop width), bottom scrim, eyebrow (location · open status chip),
   `type-display` headline, sub line, Book (primary) + See prices (outline), vertical socials rail (≥ lg), scroll cue.
 
 **Motion (intro timeline, total ≤ 1.6s, starts on first paint)**

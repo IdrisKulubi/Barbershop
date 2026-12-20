@@ -124,7 +124,7 @@ type Shop = { name: string; tagline: string; address: string; mapsUrl: string; p
 - [ ] Instagram / TikTok handles, 3–6 real Google reviews (with permission)
 - [ ] Story: when founded, by whom, what makes it different (we'll write it in brand voice)
 
-Placeholder photos: free-licence images (e.g. Unsplash) featuring Black men's cuts, clearly marked in `lib/content.ts` as `placeholder: true` and replaced before launch.
+Placeholder photos: free-licence Unsplash images (mostly Black clients and barbers, warm light), served from the Unsplash CDN, marked `placeholder: true` in `lib/content.ts` and replaced before launch. `listPlaceholders()` lists what's left.
 
 ## 7. Motion requirements (GSAP)
 

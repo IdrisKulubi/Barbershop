@@ -57,6 +57,8 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 
 **Content**
 - Text, prices, hours and images come from `lib/content.ts`. Never hardcode them in components.
+- Photos render through `<Photo image={…}>` (`components/site/photo.tsx`), always with `sizes`. Prices via `formatKsh`, times via `formatTime`, open status via `<OpenStatus>`.
+- `pnpm test` must pass (Vitest, `lib/**/*.test.ts`). Add tests when you change logic in `lib/`.
 
 **Performance (Kenyan mobile data)**
 - `next/image` with `sizes`; keep the hero under ~200KB. Prefer Server Components; add `"use client"` only where needed.
@@ -67,7 +69,7 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 - [ ] Looks right in dark (default) **and** light.
 - [ ] Works at 375px wide with no horizontal scroll.
 - [ ] Keyboard reachable with a visible focus ring.
-- [ ] `pnpm typecheck` and `pnpm lint` pass.
+- [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

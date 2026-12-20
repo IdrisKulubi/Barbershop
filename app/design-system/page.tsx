@@ -16,6 +16,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 
+import { ContentCheck } from "./content-check"
 import { MotionShowcase } from "./motion-showcase"
 
 export const metadata: Metadata = {
@@ -192,6 +193,8 @@ export default function DesignSystemPage() {
       </section>
 
       <MotionShowcase />
+
+      <ContentCheck />
 
       <Separator />
       <p className="type-caption text-muted-foreground">
