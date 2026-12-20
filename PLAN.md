@@ -13,10 +13,10 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | 1 | Motion foundation (GSAP + Lenis + primitives) | ☑ |
 | 2 | Content model + placeholder assets | ☑ |
 | 3 | Shell: nav, mobile menu, footer, mobile book bar | ☑ |
-| 4 | Hero + intro timeline | ☐ |
-| 5 | Categories + marquee | ☐ |
-| 6 | Services & prices | ☐ |
-| 7 | Story + statement | ☐ |
+| 4 | Hero + intro timeline | ☑ |
+| 5 | Categories + marquee | ☑ |
+| 6 | Services & prices | ☑ |
+| 7 | Story + statement | ☑ |
 | 8 | Gallery | ☐ |
 | 9 | Barbers, reviews, membership (P1/P2) | ☐ |
 | 10 | Visit us (hours, live status, contacts) | ☐ |
@@ -115,59 +115,95 @@ Motion demo at `/design-system`.
   Pass elements (`document.getElementById("hero")`) for anything outside the component.
 - A hidden browser pane pauses requestAnimationFrame, so GSAP tweens freeze mid-way there. Test motion with the pane visible.
 
-## Phase 4: Hero (signature moment #1)
+## Phase 4: Hero (signature moment #1) ☑
 
-**Build**
-- Full-viewport (`min-h-svh`) section: photo (`<Photo preload>`, warm grade, keep ≤ 200KB at desktop width), bottom scrim, eyebrow (location · open status chip),
-  `type-display` headline, sub line, Book (primary) + See prices (outline), vertical socials rail (≥ lg), scroll cue.
+**Built**
+- `components/site/hero.tsx`: full-viewport, always dark. Photo (`<Photo preload quality={45} maxWidth={1600}>`), bottom scrim,
+  eyebrow (area · live open status), `type-display` headline, sub line, Book (brass, in `<Magnetic>`) + See prices (outline),
+  vertical socials rail (≥ lg, right edge), scroll cue (≥ md). Copy in `lib/content.ts` → `hero`.
+- `<Photo maxWidth>`: caps the fetched width. Hero at 1600w/q45 ≈ 187KB (1920w is 233KB even at q45). Phones get 640–750w ≈ 55–75KB.
 
-**Motion (intro timeline, total ≤ 1.6s, starts on first paint)**
-1. 0.0s: image `scale: 1.12 → 1`, 1.6s, `expo.out`; scrim `autoAlpha 0 → 1`.
-2. 0.2s: headline lines masked reveal `yPercent: 100 → 0`, stagger 0.1.
-3. 0.6s: sub line + CTAs fade-up (stagger 0.08).
-4. 0.8s: socials rail slides in from left; scroll cue starts a gentle loop (paused for reduced motion).
-- On scroll: image parallax `yPercent 0 → 15` and headline `autoAlpha → 0.2` (desktop, scrub).
-- Book button wrapped in `<Magnetic>` (pointer: fine only).
+**Motion**
+- **Intro is CSS keyframes, not GSAP** (globals.css "Hero intro", under `.motion`). It starts on first paint, so the headline
+  and Book button never wait for JS to download/hydrate on slow mobile data. Photo 1.12 → 1 (1.6s), headline rises through a
+  clip-path mask (0.2s), eyebrow/sub/actions fade up (0.6s, 0.08 stagger), rail + cue (0.8s). Settled by ≈ 1.4s.
+  Departure from the original plan: no SplitText per-line stagger and no scrim fade (both needed JS before the first frame).
+- GSAP (`useMotion`): scroll-cue loop (paused off screen, off for reduced motion); desktop only: photo parallax
+  `yPercent 0 → 15` and copy `opacity → 0.2`, both scrubbed.
 
 **Done when**
-- [ ] LCP element is the hero image or headline and LCP < 2.5s (Lighthouse mobile)
-- [ ] No layout shift during the intro (CLS ≈ 0)
-- [ ] Headline readable immediately with reduced motion / no JS
+- [x] LCP element is the headline: 232ms on localhost desktop (was 1.09s with the JS-driven reveal). Lighthouse mobile run: Phase 12
+- [x] No layout shift during the intro (CLS 0 measured)
+- [x] Headline readable immediately with reduced motion / no JS (no `.motion` class → no animation; server HTML has none)
+- [x] 375px: no horizontal scroll, rail and cue hidden, Book bar takes over below the hero
 
-## Phase 5: Categories + marquee
+## Phase 5: Categories + marquee ☑
 
-**Build**
-- Two tiles side by side (stacked on mobile): Cuts & fades, Shaves & beard. Photo, `type-headline` title, "View services →" link that scrolls to Services and sets the filter.
-- Marquee strip of services separated by a small brass scissors icon (`text-brand`).
-
-**Motion**
-- Tiles: `ClipReveal` `clip-path: inset(12% 12% 12% 12% round 26px) → inset(0 round 26px)`, inner image `scale 1.15 → 1`, scrub off, once.
-- Hover: image `scale 1.06` (0.6s, `power2.out`), arrow `x: 4`.
-- Marquee: `xPercent -50` infinite loop on duplicated content; `timeScale` follows scroll velocity (clamped); pauses offscreen.
-
-## Phase 6: Services & prices
-
-**Build**
-- `type-headline` heading + `ToggleGroup` filter (All · Cuts · Beard · Kids · Packages).
-- Grid of `Card`s: image (`AspectRatio 4/3`), `CardTitle`, duration (`Clock` icon + text), price `type-price text-brand`, Book button → opens booking drawer with service preselected.
-- "Popular" `Badge` on max one item per category.
+**Built**
+- `components/site/categories.tsx` (S2): section intro (eyebrow + `SplitReveal` headline) and two photo tiles,
+  Cuts & fades / Shaves & beard. Each tile is one link (concise `aria-label`) showing "From KSh …" (`fromPrice()`, computed
+  from the price list), title, blurb and "View services →". Tiles are fixed-tone dark over photo + scrim in both themes.
+- Clicking a tile calls `setServiceFilter(category)` (`lib/service-filter.ts`, a tiny store with tests) and the anchor scrolls
+  to `#services`. **Phase 6 reads it** with `useSyncExternalStore(subscribeServiceFilter, getServiceFilter, () => "all")`.
+- `components/site/services-marquee.tsx` (S3): serif strip of `marqueeItems`, brass scissors between, hairline top/bottom.
+- Content: `categoriesIntro`, `categoryTiles`, `fromPrice()` in `lib/content.ts` (+ `content.test.ts`).
 
 **Motion**
-- Cards: `ScrollTrigger.batch` fade-up, stagger 0.06.
-- Filter change: outgoing cards fade (0.2s), incoming stagger in (0.06). No layout jump (grid stays mounted).
+- Tiles: `ClipReveal` (inset 12% desktop / 6% mobile → 0, inner zoom 1.15 → 1), second tile 0.12s later, once.
+- Hover/focus: photo `scale 1.06` via CSS `scale` on a nested layer (so it never fights GSAP's transform), arrow nudges 4px.
+- Marquee: existing `Marquee` primitive (36s loop, scroll-velocity boost, pauses offscreen/hover/focus, static for reduced motion).
 
 **Done when**
-- [ ] Filter works by keyboard; selected state is not color-only (pressed style + `aria-pressed`)
+- [x] Tile click scrolls to Services and sets the filter (store unit-tested; filter UI arrives in Phase 6)
+- [x] Hover zoom only on the hovered tile; marquee runs and reacts to scroll
+- [x] 375px: tiles stack, no horizontal scroll; light mode keeps tiles dark and the scissors turn Bronze
 
-## Phase 7: Story + statement (signature moment #2)
+## Phase 6: Services & prices ☑
 
-**Build**
-- Story: two columns: tall photo / text (`type-headline`, ≤ 80 words, 3 stats with `<Counter>`).
-- Statement: one sentence in `type-display`-sized serif, centred, generous space.
+**Built**
+- `components/site/services.tsx` (S4, `#services`): eyebrow + `SplitReveal` headline ("Clear prices. No surprises."),
+  `ToggleGroup` filter (All · Cuts · Beard · Kids · Packages, outline chips, 44px), grid of luma `Card`s
+  (1 / 2 / 3 columns): 4:3 photo, "Popular" `Badge` (secondary, not brass), `h3.type-title` name, description,
+  price `type-price text-brand`, duration with clock icon, outline "Book" (`BookButton serviceId`, `aria-label="Book …"`).
+  Payment note under the grid. Copy in `servicesIntro`.
+- Filter state is the shared store from Phase 5, so the category tiles land here pre-filtered.
+- Tests: at most one Popular per category; unique service ids.
 
 **Motion**
-- Story photo `<Parallax speed={0.15}>`; text `SplitReveal` lines; counters run once on enter.
-- Statement `<ScrubWords>`: each word `opacity 0.15 → 1` scrubbed from `top 80%` to `bottom 60%`. Desktop: section pinned for ~60vh. Mobile: no pin, shorter scrub.
+- Cards: `ScrollTrigger.batch` fade-up, stagger 0.06, once (cards already scrolled past just appear).
+- Filter change: visible cards fade out (0.2s), list re-renders, `useMotion` re-runs on `[filter]` so the new cards stagger in.
+  Reduced motion: instant swap.
+
+**Done when**
+- [x] Filter works by keyboard (arrows move, Space/Enter selects); selected chip has a check mark + `aria-pressed`, not colour alone
+- [x] A polite live region announces "N services shown"
+- [x] Category tile → Services with that filter selected
+- [x] 375px: chips wrap, one column, no horizontal scroll; dark and light checked
+
+**Notes**
+- `CardTitle` sets `text-base`, which beats `type-title`; put an `h3.type-title` inside it instead.
+- DESIGN.md §3 allows the luma Card's subtle ring + `shadow-md`; no change to `components/ui/card.tsx`.
+
+## Phase 7: Story + statement (signature moment #2) ☑
+
+**Built**
+- `components/site/story.tsx` (S5, `#story`): tall 4:5 photo (`photos.storyInterior`) beside eyebrow, `SplitReveal` heading,
+  two short paragraphs (`Reveal` stagger) and three `<Counter>` stats in a `<dl>` (10+ years, 48,000+ cuts, 4.9★).
+- `components/site/statement.tsx` (S6): one sentence in the new `type-statement` utility (serif, clamp 40→80px, documented in
+  DESIGN.md §2; `type-display` stays the page's one h1). Section is `min-h-svh` on desktop, `70svh` on mobile.
+
+**Motion**
+- Story photo: `ClipReveal` frame + `<Parallax speed={0.12}>` on an image layer 140% tall, offset 20% up
+  (measured: the layer always overlaps the frame, ≥ 19px at the extremes). Speed lowered from 0.15 so edges never show.
+- Counters run once on enter; the final value is in the HTML and an sr-only copy.
+- Statement: `ScrubWords` words 0.15 → 1. Desktop pins the **whole section** for 60vh of scroll (the next section can't
+  slide under it); mobile scrubs without a pin; reduced motion shows the sentence whole.
+- `ScrubWords` changed: with `pin`, it pins the enclosing `<section>` from `top top` instead of the text itself.
+
+**Done when**
+- [x] Desktop: section holds at the top while the words fill, Gallery stays below until release (measured)
+- [x] Counters end on their final values; screen readers get the final value only
+- [x] 375px: no pin, no horizontal scroll; light mode checked
 
 ## Phase 8: Gallery
 

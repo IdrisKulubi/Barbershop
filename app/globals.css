@@ -82,6 +82,8 @@
 
 /* ---------- Light: "Paper" (alternate) ---------- */
 :root {
+  /* GSAP expo.out as a CSS curve, for CSS-only intros. */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
   --radius: 10px;
 
   --background: #f6f2eb;          /* Paper */
@@ -189,6 +191,15 @@
   letter-spacing: -0.02em;
 }
 
+/* Statement section only (S6): display-sized serif that isn't the page's h1. */
+@utility type-statement {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw + 1rem, 5rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
 /* Footer wordmark only: the shop name, huge, one line. */
 @utility type-wordmark {
   font-family: var(--font-display);
@@ -286,6 +297,66 @@
 .motion [data-reveal] {
   visibility: hidden;
   animation: motion-failsafe 0s linear 4s forwards;
+}
+
+/*
+ * Hero intro (DESIGN.md §11, signature moment #1). Pure CSS on purpose: it starts on first paint,
+ * so the headline and Book button never wait for JS to download and hydrate on slow mobile data.
+ * Only under .motion (set by the inline head script when reduced motion is off). Total ≤ 1.6s.
+ */
+.motion [data-hero-image] {
+  animation: hero-zoom 1.6s var(--ease-expo-out) both;
+}
+.motion [data-hero-title] {
+  animation: hero-curtain 1s var(--ease-expo-out) 0.2s both;
+}
+.motion [data-hero-fade] {
+  --hero-rise: 24px;
+  animation: hero-rise 0.6s var(--ease-expo-out) both;
+  animation-delay: calc(0.6s + var(--i, 0) * 0.08s);
+}
+.motion [data-hero-rail] {
+  animation: hero-slide 0.6s var(--ease-expo-out) 0.8s both;
+}
+.motion [data-hero-cue] {
+  animation: hero-fade 0.6s var(--ease-expo-out) 0.8s both;
+}
+@media (min-width: 768px) {
+  .motion [data-hero-fade] {
+    --hero-rise: 32px;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes hero-curtain {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(40%);
+  }
+  to {
+    clip-path: inset(-20%);
+    transform: none;
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hero-rise));
+  }
+}
+@keyframes hero-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes motion-failsafe {

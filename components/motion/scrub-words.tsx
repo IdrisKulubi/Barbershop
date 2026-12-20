@@ -9,7 +9,7 @@ type ScrubWordsProps = {
   children: React.ReactNode
   as?: "p" | "h2" | "blockquote" | "div"
   className?: string
-  /** Pin the section while the words fill in (desktop only). */
+  /** Pin the enclosing <section> while the words fill in (desktop only). Give that section `min-h-svh`. */
   pin?: boolean
 }
 
@@ -20,6 +20,8 @@ export function ScrubWords({ children, as: Tag = "p", className, pin = false }: 
   useMotion(ref, ({ reduce, desktop }) => {
     const el = ref.current
     if (!el || reduce) return
+    // Pin the whole section (give it min-h-svh), not just the text, so the next section can't slide under it.
+    const section = el.closest("section") ?? el
 
     const split = SplitText.create(el, {
       type: "words",
@@ -34,7 +36,7 @@ export function ScrubWords({ children, as: Tag = "p", className, pin = false }: 
             stagger: 0.1,
             scrollTrigger:
               pin && desktop
-                ? { trigger: el, start: "center center", end: "+=60%", scrub: true, pin: true }
+                ? { trigger: section, start: "top top", end: "+=60%", scrub: true, pin: section }
                 : { trigger: el, start: "top 80%", end: "bottom 50%", scrub: true },
           }
         )

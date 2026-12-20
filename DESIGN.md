@@ -137,6 +137,7 @@ Aim for 7:1 on body text. Users read this outdoors in equatorial sun.
 | --- | --- | --- | --- |
 | `type-display` | Instrument Serif 400 | clamp 44→88px | One per page. Hero headline. |
 | `type-headline` | Instrument Serif 400 | clamp 32→52px | Section headings (H2). |
+| `type-statement` | Instrument Serif 400 | clamp 40→80px | Statement section only (scrubbed words). Not a heading. |
 | `type-wordmark` | Instrument Serif 400, one line | clamp 48→192px | Footer shop name only. |
 | `type-title` | Inter 600 | 20→24px | Card titles, H3. |
 | `type-body-lg` | Inter 400 | 18px / 1.6 | Lead paragraphs. |
@@ -292,6 +293,7 @@ masked line reveal (`SplitReveal`) · fade-up (`Reveal`) · clip-path image reve
 scrubbed words (`ScrubWords`) · marquee (`Marquee`) · count-up (`Counter`) · magnetic CTA (`Magnetic`).
 
 **Signature moments** (the only places with bespoke timelines): hero intro, statement scrub, footer wordmark.
+The hero intro is CSS keyframes (`globals.css`, under `.motion`) so it plays on first paint without waiting for JS; GSAP handles its scroll effects only. Use the same approach for anything above the fold.
 
 **Rules**
 1. Animate only `transform`, `opacity`/`autoAlpha`, `clip-path`. Never layout properties.

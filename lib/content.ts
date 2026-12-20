@@ -79,6 +79,16 @@ export const photos = {
   shopFloor: unsplash("photo-1759134198561-e2041049419c", "Barbers at work along a row of stations", "Chaps & Co"),
 } satisfies Record<string, ImageRef>
 
+// ---------- Hero ----------
+
+export const hero = {
+  /** Rendered as: before <em>emphasis</em> after. Keep it to 2 lines on desktop. */
+  headline: { before: "The", emphasis: "sharpest", after: "fade in Nairobi." },
+  sub: "Premium cuts, beard work and hot towel shaves. Walk in or book a chair on WhatsApp.",
+  secondaryCta: { label: "See prices", href: "#services" },
+  photo: photos.hero,
+}
+
 // ---------- Shop ----------
 
 export const shop: Shop = {
@@ -296,6 +306,46 @@ export const nav = [
   { href: "#gallery", label: "Gallery" },
   { href: "#visit", label: "Visit" },
 ] as const
+
+// ---------- Services section (S4) ----------
+
+export const servicesIntro = {
+  eyebrow: "Services and prices",
+  title: "Clear prices. No surprises.",
+  note: "Prices in KSh. Pay by M-Pesa, card or cash.",
+}
+
+// ---------- Categories (S2) ----------
+
+export const categoriesIntro = {
+  eyebrow: "What we do",
+  title: "Two crafts. Both done properly.",
+}
+
+export const categoryTiles: {
+  id: ServiceCategory
+  title: string
+  blurb: string
+  image: ImageRef
+}[] = [
+  {
+    id: "cuts",
+    title: "Cuts & fades",
+    blurb: "Skin fades, tapers, line-ups and designs.",
+    image: photos.catCuts,
+  },
+  {
+    id: "beard",
+    title: "Shaves & beard",
+    blurb: "Hot towel shaves, trims and full beard sculpting.",
+    image: photos.catShave,
+  },
+]
+
+/** Lowest price in a category, for "From KSh …". */
+export function fromPrice(category: ServiceCategory): number {
+  return Math.min(...services.filter((s) => s.category === category).map((s) => s.priceKsh))
+}
 
 export const marqueeItems = [
   "Skin fades",
