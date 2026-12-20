@@ -33,7 +33,8 @@ pnpm-debug.log*
 
 # vercel
 .vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+AGENTS.md
+
