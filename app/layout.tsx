@@ -63,6 +63,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-5 focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
         {/* Toaster and TooltipProvider are NOT global: they cost ~35KB gzip on every page.
             Mount them where needed (Toaster lazily inside the booking flow, Phase 11). */}
         <ThemeProvider>

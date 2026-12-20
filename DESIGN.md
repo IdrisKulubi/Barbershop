@@ -137,6 +137,7 @@ Aim for 7:1 on body text. Users read this outdoors in equatorial sun.
 | --- | --- | --- | --- |
 | `type-display` | Instrument Serif 400 | clamp 44→88px | One per page. Hero headline. |
 | `type-headline` | Instrument Serif 400 | clamp 32→52px | Section headings (H2). |
+| `type-wordmark` | Instrument Serif 400, one line | clamp 48→192px | Footer shop name only. |
 | `type-title` | Inter 600 | 20→24px | Card titles, H3. |
 | `type-body-lg` | Inter 400 | 18px / 1.6 | Lead paragraphs. |
 | `type-body` | Inter 400 | 16px / 1.6 | Default body. **Never smaller for paragraphs.** |

@@ -47,7 +47,7 @@ const contrast = [
 
 export default function DesignSystemPage() {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-5 py-16 md:px-8 md:py-24">
+    <main id="main" tabIndex={-1} className="mx-auto flex max-w-6xl flex-col gap-20 px-5 py-16 md:px-8 md:py-24">
       <header className="flex items-start justify-between gap-6">
         <div className="flex flex-col gap-3">
           <span className="type-eyebrow text-brand">Design system</span>

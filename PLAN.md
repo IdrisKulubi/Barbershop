@@ -12,7 +12,7 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | 0 | Project setup, tokens, DESIGN.md | ☑ |
 | 1 | Motion foundation (GSAP + Lenis + primitives) | ☑ |
 | 2 | Content model + placeholder assets | ☑ |
-| 3 | Shell: nav, mobile menu, footer, mobile book bar | ☐ |
+| 3 | Shell: nav, mobile menu, footer, mobile book bar | ☑ |
 | 4 | Hero + intro timeline | ☐ |
 | 5 | Categories + marquee | ☐ |
 | 6 | Services & prices | ☐ |
@@ -85,23 +85,35 @@ Motion demo at `/design-system`.
 - Hero photo via Unsplash: 157KB at 1080w (OK), **339KB at 1920w (over the 200KB budget)**. Phase 4: use `quality={50}` and/or cap `sizes` for the hero.
 - Reviews are sample text and the shop name "Kinyozi Lounge", phone and till are placeholders. `listPlaceholders()` must return `[]` before launch.
 
-## Phase 3: Shell
+## Phase 3: Shell ☑
 
-**Build**
-- `components/site/header.tsx`: floating pill nav (`bg-background/80 backdrop-blur border`), wordmark, anchor links, Book button, `ThemeToggle`. Mobile: menu button → `Sheet` (with `SheetTitle`).
-- `components/site/footer.tsx`: giant wordmark, links, socials, contacts.
-- `components/site/mobile-book-bar.tsx`: sticky bottom bar (< md).
-- Skip link, `<main id="main">`, section anchors with `scroll-margin-top`.
+**Built**
+- `components/site/header.tsx`: floating pill (`bg-background/85 backdrop-blur-md border`), shop name, anchor links, `ThemeToggle`, Book.
+  Desktop Book is `outline` while the hero (which has its own brass Book) is on screen, brass after: one brass button per viewport.
+  Mobile: menu button → full-width `Sheet` (title "Menu"), big serif links staggered in, open status and Book at the bottom.
+  A tapped menu link closes the sheet first, then scrolls (`onOpenChangeComplete` → `lib/scroll.ts`) so the scroll lock can't eat it.
+- `components/site/footer.tsx`: always dark (`dark` class), closing line + status + Book, Explore / Visit / Contact columns,
+  giant `type-wordmark` shop name (new utility, documented in DESIGN.md §2), copyright and payment line.
+- `components/site/mobile-book-bar.tsx`: Book + WhatsApp, `< md` only, safe-area padding.
+- `components/booking/book-button.tsx`: every Book action goes through it. For now it links to `#services`; Phase 11 swaps it for the drawer.
+- Skip link in `app/layout.tsx`, `<main id="main" tabIndex={-1}>`, section shells with ids on the home page.
 
 **Motion**
-- Header: hide on scroll down (`yPercent: -150`), show on scroll up, via one ScrollTrigger `onUpdate` + `self.direction`. Always visible at top and when the menu is open.
-- Sheet links stagger in (0.06).
-- Footer wordmark: `SplitText` chars rise from `yPercent: 100` with mask, stagger 0.03, once.
-- Book bar: slides up after hero leaves; hides when Visit/footer is in view.
+- Header hides on scroll down past 120px (`yPercent -160`), returns on scroll up, at the top, and on `focusin`.
+- Book bar: shown from the hero's bottom (80%) until Visit's top reaches the screen; one position check per scroll update,
+  so jumps (anchor links, End key) can't skip a state. Hidden = `autoAlpha 0`, so it leaves the tab order.
+- Footer wordmark: `SplitReveal` by chars (mask), once.
 
 **Done when**
-- [ ] Anchors scroll smoothly (Lenis) to the right offset on desktop, natively on mobile
-- [ ] Keyboard: skip link works; Sheet traps and returns focus
+- [x] Anchors scroll smoothly (Lenis) on desktop, natively on mobile; focus moves to the section
+- [x] Keyboard: skip link shows on focus and lands on main; Sheet focuses Close on open and returns focus
+- [x] Book bar hidden over hero, shown mid-page, hidden at Visit/footer, back again when scrolling up (375px)
+- [x] No horizontal scroll at 375px; dark and light checked; no console errors; build passes
+
+**Gotcha (for every later phase)**
+- `useMotion`/`useGSAP` scopes selector strings to the component: `trigger: "#hero"` inside the header finds nothing.
+  Pass elements (`document.getElementById("hero")`) for anything outside the component.
+- A hidden browser pane pauses requestAnimationFrame, so GSAP tweens freeze mid-way there. Test motion with the pane visible.
 
 ## Phase 4: Hero (signature moment #1)
 
