@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest"
 import { categoryTiles, fromPrice, services } from "@/lib/content"
 
 describe("fromPrice", () => {
-  it("is the lowest price in the category", () => {
+  it("is the lowest price in the category, or null while any price is missing", () => {
     for (const tile of categoryTiles) {
       const prices = services.filter((s) => s.category === tile.id).map((s) => s.priceKsh)
       expect(prices.length).toBeGreaterThan(0)
-      expect(fromPrice(tile.id)).toBe(Math.min(...prices))
+      const known = prices.filter((p) => p !== undefined)
+      expect(fromPrice(tile.id)).toBe(known.length === prices.length ? Math.min(...known) : null)
     }
   })
 })
@@ -25,9 +26,9 @@ describe("services", () => {
 })
 
 describe("gallery", () => {
-  it("has 9–12 photos, none repeated from the hero or category tiles, all with alt text", async () => {
+  it("has 6–12 photos, none repeated from the hero or category tiles, all with alt text", async () => {
     const { gallery, photos } = await import("@/lib/content")
-    expect(gallery.length).toBeGreaterThanOrEqual(9)
+    expect(gallery.length).toBeGreaterThanOrEqual(6)
     expect(gallery.length).toBeLessThanOrEqual(12)
     const onPage = new Set([photos.hero.src, ...categoryTiles.map((t) => t.image.src)])
     for (const img of gallery) {

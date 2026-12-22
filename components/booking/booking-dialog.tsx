@@ -33,7 +33,7 @@ import {
   whatsappLink,
 } from "@/lib/booking"
 import { barbers, bookingCopy as copy, services, shop } from "@/lib/content"
-import { formatDuration, formatKsh, formatPhone, formatTime } from "@/lib/format"
+import { formatDuration, formatPrice, formatPhone, formatTime } from "@/lib/format"
 import { gsap } from "@/lib/gsap"
 import { media } from "@/lib/motion"
 
@@ -224,9 +224,13 @@ function BookingFlow({ options, onDone }: { options: BookingOptions; onDone: () 
                     <ToggleGroupItem key={s.id} value={s.id} className="h-auto min-h-11 justify-between gap-4 py-3 text-left">
                       <span className="flex flex-col">
                         <span className="type-body text-foreground">{s.name}</span>
-                        <span className="type-caption text-muted-foreground">{formatDuration(s.durationMin)}</span>
+                        {s.priceKsh !== undefined && (
+                          <span className="type-caption text-muted-foreground">{formatDuration(s.durationMin)}</span>
+                        )}
                       </span>
-                      <span className="type-price text-brand">{formatKsh(s.priceKsh)}</span>
+                      <span className={s.priceKsh === undefined ? "type-caption text-muted-foreground" : "type-price text-brand"}>
+                        {formatPrice(s.priceKsh)}
+                      </span>
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
@@ -346,9 +350,9 @@ function BookingFlow({ options, onDone }: { options: BookingOptions; onDone: () 
               <dl className="type-body grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-3xl border p-5">
                 <dt className="text-muted-foreground">Service</dt>
                 <dd>
-                  {service.name} · <span className="text-brand">{formatKsh(service.priceKsh)}</span>
+                  {service.name} · <span className="text-brand">{formatPrice(service.priceKsh)}</span>
                 </dd>
-                <dt className="text-muted-foreground">Barber</dt>
+                <dt className="text-muted-foreground">With</dt>
                 <dd>{barber?.name ?? copy.anyBarber}</dd>
                 <dt className="text-muted-foreground">When</dt>
                 <dd>

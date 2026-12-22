@@ -34,3 +34,8 @@ export function formatPhone(e164: string): string {
   }
   return e164
 }
+
+/** Service price, or an honest "Ask for price" while the shop hasn't confirmed one. */
+export function formatPrice(ksh: number | undefined): string {
+  return ksh === undefined ? "Ask for price" : formatKsh(ksh)
+}

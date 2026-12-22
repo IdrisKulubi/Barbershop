@@ -37,7 +37,7 @@ This is a premium barbershop website for Nairobi, Kenya. Stack: Next.js (App Rou
 **Shape & layout**
 - Radius scale from DESIGN.md §3: buttons/badges pill, cards & large containers `rounded-4xl`, inputs `rounded-3xl`, menus `rounded-2xl`. No arbitrary radii (`rounded-[…]`).
 - `flex`/`grid` + `gap-*`. No `space-x-*`/`space-y-*`. `size-*` for squares.
-- Container: `mx-auto max-w-6xl px-5 md:px-8`. Sections `py-20 md:py-32`.
+- Container: `page-container` (almost full width, up to 1920px, shared side gutter). Sections `py-20 md:py-32`.
 - Hairline borders on in-flow cards; shadows only on floating layers.
 - `className` on shadcn components is for layout/spacing. Don't restyle their colors. Change a variant in `components/ui/*` only if DESIGN.md requires it, and note it in DESIGN.md.
 

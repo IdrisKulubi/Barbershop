@@ -45,6 +45,8 @@ export function SplitReveal({
       mask: by,
       autoSplit: true,
       onSplit(self) {
+        // Single letters can overhang their own box (the ear of a serif "g"), so the mask needs room on the right.
+        if (by === "chars") gsap.set(self.masks, { paddingRight: "0.08em", marginRight: "-0.08em" })
         const targets = by === "lines" ? self.lines : by === "words" ? self.words : self.chars
         return gsap.from(targets, {
           yPercent: 110,

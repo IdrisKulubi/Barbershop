@@ -4,16 +4,16 @@ import { photos, story } from "@/lib/content"
 
 /**
  * S5: tall photo + short story + three stats.
- * Photo: frame opens (ClipReveal), image drifts inside it (Parallax, desktop only). The image layer is 140% tall,
- * offset 20% up, so a ±12% drift (of 140%) never shows an edge.
+ * Photo: frame opens (ClipReveal), image drifts inside it (Parallax, desktop only). The image layer is 120% tall,
+ * offset 10% up, so a ±8% drift (of 120%) never shows an edge. Taller layers crop portrait photos too hard.
  */
 export function Story() {
   return (
     <section id="story" aria-labelledby="story-title" className="border-t">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:gap-16 md:px-8 md:py-32">
-        <ClipReveal className="relative aspect-4/5 rounded-4xl border">
+      <div className="page-container grid items-center gap-12 py-20 md:grid-cols-2 md:gap-16 xl:gap-24 md:py-32">
+        <ClipReveal className="relative aspect-4/5 rounded-4xl xl:aspect-square border">
           <div className="absolute inset-0">
-            <Parallax speed={0.12} className="absolute inset-x-0 -top-1/5 h-7/5">
+            <Parallax speed={0.08} className="absolute inset-x-0 -top-1/10 h-6/5">
               <Photo
                 image={photos.storyInterior}
                 fill
@@ -24,7 +24,7 @@ export function Story() {
           </div>
         </ClipReveal>
 
-        <div className="flex flex-col gap-8">
+        <div className="flex max-w-2xl flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{story.eyebrow}</p>
             <SplitReveal id="story-title" as="h2" className="type-headline">
@@ -40,6 +40,7 @@ export function Story() {
             ))}
           </Reveal>
 
+          {story.stats.length > 0 && (
           <dl className="grid grid-cols-3 gap-4 border-t pt-8">
             {story.stats.map((s) => (
               <div key={s.label} className="flex flex-col gap-1">
@@ -50,6 +51,7 @@ export function Story() {
               </div>
             ))}
           </dl>
+          )}
         </div>
       </div>
     </section>

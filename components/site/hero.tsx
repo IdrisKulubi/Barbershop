@@ -6,17 +6,42 @@ import { BookButton } from "@/components/booking/book-button"
 import { Magnetic } from "@/components/motion"
 import { OpenStatus } from "@/components/site/open-status"
 import { Photo } from "@/components/site/photo"
+import { InstagramIcon, TikTokIcon } from "@/components/site/social-icons"
 import { Button } from "@/components/ui/button"
-import { hero, shop } from "@/lib/content"
+import { hero, shop, type ImageRef } from "@/lib/content"
 import { gsap } from "@/lib/gsap"
 import { ease } from "@/lib/motion"
 import { useMotion } from "@/lib/use-motion"
+import { cn } from "@/lib/utils"
 
 const socials = [
-  { label: "Instagram", href: shop.instagram },
-  { label: "TikTok", href: shop.tiktok },
-  { label: "WhatsApp", href: `https://wa.me/${shop.whatsapp}` },
-].filter((s): s is { label: string; href: string } => Boolean(s.href))
+  { label: "Instagram", href: shop.instagram, Icon: InstagramIcon },
+  { label: "TikTok", href: shop.tiktok, Icon: TikTokIcon },
+].filter((s) => Boolean(s.href))
+
+function HeroPanel({ image, preload, className }: { image: ImageRef; preload?: boolean; className?: string }) {
+  return (
+    <div className={cn("relative flex-1", className)}>
+      <Photo
+        image={image}
+        fill
+        preload={preload}
+        sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
+        quality={60}
+        className="object-cover"
+      />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-background to-transparent" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 hidden w-1/5 bg-linear-to-r from-background to-transparent md:block"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 hidden w-1/5 bg-linear-to-l from-background to-transparent md:block"
+      />
+    </div>
+  )
+}
 
 /**
  * Signature moment #1 (DESIGN.md §11). Always dark (fixed-tone over a photo).
@@ -67,25 +92,24 @@ export function Hero() {
     >
       <div data-hero-parallax="" className="absolute inset-0 -z-20">
         <div data-hero-image="" className="absolute inset-0">
-          <Photo
-            image={hero.photo}
-            fill
-            preload
-            sizes="100vw"
-            quality={45}
-            maxWidth={1600}
-            className="object-cover"
-          />
+          {/* Portrait photos side by side across the full width (1 on phones, 2 from md, 3 from lg), so none is stretched
+              past its real size. They stay clearly separate photos: each fades into the dark at its edges. The row starts
+              a little lower than the page so the header doesn't cover faces. */}
+          <div className="absolute inset-x-0 top-14 bottom-0 flex">
+            <HeroPanel image={hero.photo} preload className="lg:order-2" />
+            <HeroPanel image={hero.photoLeft} className="hidden lg:order-1 lg:block" />
+            <HeroPanel image={hero.photoRight} className="hidden md:block lg:order-3" />
+          </div>
         </div>
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/70 to-background/10"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/85 via-45% to-transparent"
       />
 
       <div
         data-hero-content=""
-        className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 pt-32 pb-24 md:px-8 md:pb-32"
+        className="page-container flex flex-col gap-8 pt-32 pb-24 md:pb-32"
       >
         <p data-hero-fade="" style={{ "--i": 0 } as React.CSSProperties} className="type-caption text-muted-foreground">
           {shop.area} · <OpenStatus />
@@ -123,9 +147,11 @@ export function Hero() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-w-11 items-center justify-center py-3 text-muted-foreground transition-colors hover:text-foreground"
+                aria-label={s.label}
+                className="inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
               >
-                {s.label}
+                {/* Upright again: the list itself is turned 180° so "Follow" reads bottom to top. */}
+                <s.Icon className="size-5 rotate-180" />
               </a>
             </li>
           ))}

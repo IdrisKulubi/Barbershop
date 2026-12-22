@@ -5,22 +5,25 @@ Tick items as they're done.
 
 ## 1. Client content (blocks launch)
 
-Everything marked `placeholder: true` in `lib/content.ts`. `listPlaceholders()` lists what's left.
-Content only: no component changes needed.
+All in `lib/content.ts`; `listPlaceholders()` lists what's left. Content only: no component changes needed.
 
-- [ ] **Shop details** (`shop`): real name, address, Google Maps link, phone, WhatsApp number, M-Pesa till,
-      Instagram / TikTok, opening hours, founding year. The booking flow sends to `shop.whatsapp`, so until
-      this is real, **booking messages go nowhere**.
-- [ ] **Logo** (SVG). Then replace the placeholder initial in `app/icon.tsx` and `app/apple-icon.tsx`.
-- [ ] **Services**: real list, KSh prices and durations (`services`).
-- [ ] **Photos**: 15–25 real photos (cuts, beards, interior, barbers): hero, category tiles, service cards,
-      story, gallery (9–12), visit, barbers. Keep the hero under ~200KB (it's capped at 1600w q45 already).
-- [ ] **Barbers**: names, specialties, portraits (`barbers`).
-- [ ] **Reviews**: 3–6 real Google reviews, **with the reviewers' permission** (`reviews`; currently sample text).
-- [ ] **Story**: founding, who, what's different, and the three stats (`story`).
-- [ ] **Copy review** in brand voice (DESIGN.md §8), especially SEO title/description in `seo`, which name
-      Westlands: change if the shop is elsewhere.
-- [ ] Membership band (Phase 9, P2): only if the shop sells memberships.
+**Done (2026-12-22, from the shop's files and Instagram @alphakingshavepalour)**
+- [x] Name, logo, icons, area and landmark, phone / WhatsApp (0702 464 544), Instagram, TikTok
+- [x] Team names and photos (Alpha, Amissa, Betty, Chance, Joy, Maggie, Titi, Vedaste)
+- [x] Services: haircut, fade, kids' cut, shave, beard trim, massage, facial, facial massage
+- [x] Real shop photos (stills from the Instagram reels, `public/shop`)
+
+**Ask the shop**
+- [ ] **Opening hours.** The ones on the site are SAMPLES, and they drive "Open now", booking slots and Google data.
+- [ ] **Prices and durations** (`priceKsh`, `durationMin`). Until then cards say "Ask for price".
+- [ ] Is 0702 464 544 on WhatsApp? Bookings go there.
+- [ ] Is the service list right and complete? Shaves, beard trims and fades are read from the logo and videos.
+- [ ] Who does what (`specialty` per person), and that everyone is happy to have their photo online.
+- [ ] Clients and staff in the Instagram stills are OK with being on the website.
+- [ ] Google Maps link of the shop (now a search for the Equity Bank landmark) and the M-Pesa till.
+- [ ] A large landscape photo for the hero, plus own photos for kids' cut, massage and facials (now stock, African clients).
+- [ ] 3–6 real Google reviews, with permission. The section is hidden until there are some.
+- [ ] Real numbers for the About section (years open, rating). Hidden until then.
 
 ## 2. Deploy (Idris)
 

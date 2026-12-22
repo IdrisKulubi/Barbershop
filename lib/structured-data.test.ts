@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { shop } from "@/lib/content"
+import { services, shop } from "@/lib/content"
 import { localBusinessJsonLd, priceRange, serializeJsonLd } from "@/lib/structured-data"
 
 describe("structured data", () => {
@@ -22,11 +22,16 @@ describe("structured data", () => {
     expect(ld.openingHoursSpecification.length).toBeLessThan(openDays)
   })
 
-  it("gives a KSh price range with plain spaces", () => {
-    expect(priceRange()).toMatch(/^KSh [\d,]+–KSh [\d,]+$/)
+  it("gives a KSh price range with plain spaces, or none while prices are unknown", () => {
+    if (services.some((s) => s.priceKsh !== undefined)) expect(priceRange()).toMatch(/^KSh [\d,]+–KSh [\d,]+$/)
+    else expect(JSON.stringify(ld)).not.toContain("priceRange")
   })
 
   it("can't break out of the script tag", () => {
     expect(serializeJsonLd({ a: "</script><b>" })).not.toContain("<")
+  })
+
+  it("gives the business photo as an absolute URL", () => {
+    expect(localBusinessJsonLd("https://example.com").image).toMatch(/^https:\/\/[^/]+\/\S+\.jpg$/)
   })
 })

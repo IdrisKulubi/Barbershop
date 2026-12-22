@@ -21,7 +21,7 @@ Non-goals (v1): online payment processing, accounts/logins, a CMS, a blog, multi
 
 ## 2. Audience
 
-- **Primary:** men 20–45 in Nairobi (Westlands, Kilimani, CBD, Karen) on mid-range Android phones, often on mobile data, often outdoors.
+- **Primary:** men 20–45 in Nairobi (Kasarani and nearby) on mid-range Android phones, often on mobile data, often outdoors.
 - **Secondary:** parents booking kids' cuts; corporate clients booking packages; first-time visitors arriving from Instagram/TikTok/Google Maps.
 - **Behaviour:** discovers on social, checks prices and photos, books on WhatsApp. Trusts M-Pesa and WhatsApp more than web forms.
 
@@ -210,7 +210,7 @@ marquee and auto-moving reviews pausable (hover/focus + reduced motion); all ani
 - `metadata` per route, Open Graph + Twitter image (generated with `next/og` in brand colours).
 - JSON-LD `HairSalon` / `LocalBusiness`: name, address, geo, phone, openingHours, priceRange, sameAs (socials).
 - `sitemap.ts`, `robots.ts`; `/design-system` noindex.
-- Copy targets local search: "barber in Westlands", "skin fade Nairobi" (adjust to real location).
+- Copy targets local search: "barber Kasarani", "massage Kasarani".
 
 ### 8.4 Browser/device support
 

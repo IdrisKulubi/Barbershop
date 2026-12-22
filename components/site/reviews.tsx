@@ -39,9 +39,11 @@ function ReviewCard({ review }: { review: Review }) {
  * Reduced motion gets a static grid instead (CSS `motion-reduce:`), so every review stays readable.
  */
 export function Reviews() {
+  if (!reviews.length) return null
+
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="overflow-hidden border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 pt-20 md:px-8 md:pt-32">
+      <div className="page-container flex flex-col gap-3 pt-20 md:pt-32">
         <p className="type-eyebrow text-muted-foreground">{reviewsIntro.eyebrow}</p>
         <SplitReveal id="reviews-title" as="h2" className="type-headline">
           {reviewsIntro.title}
@@ -56,7 +58,7 @@ export function Reviews() {
             ))}
           </Marquee>
         </div>
-        <ul className="mx-auto hidden max-w-6xl gap-4 px-5 md:px-8 motion-reduce:grid md:grid-cols-2 lg:grid-cols-3">
+        <ul className="page-container hidden gap-4 motion-reduce:grid md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((r) => (
             <li key={r.name} className="flex [&>*]:w-full">
               <ReviewCard review={r} />

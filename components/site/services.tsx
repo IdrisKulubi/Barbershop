@@ -73,7 +73,7 @@ export function Services() {
 
   return (
     <section ref={ref} id="services" aria-labelledby="services-title" className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 md:gap-14 md:px-8 md:py-32">
+      <div className="page-container flex flex-col gap-10 py-20 md:gap-14 md:py-32">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{servicesIntro.eyebrow}</p>
@@ -103,15 +103,16 @@ export function Services() {
           {visible.length} {visible.length === 1 ? "service" : "services"} shown
         </p>
 
-        <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((s) => (
             <li key={s.id} data-service-card="" data-reveal="">
               <Card className="h-full pt-0">
-                <AspectRatio ratio={4 / 3}>
+                {/* Square: the shop's photos are portrait, and a wide crop cuts heads off. */}
+                <AspectRatio ratio={1}>
                   <Photo
                     image={s.image}
                     fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover"
                   />
                   {s.popular && (
@@ -129,11 +130,17 @@ export function Services() {
                 </CardHeader>
                 <CardFooter className="mt-auto justify-between gap-4">
                   <div className="flex flex-col gap-1">
-                    <span className="type-price text-lg text-brand">{formatKsh(s.priceKsh)}</span>
-                    <span className="type-caption inline-flex items-center gap-1.5 text-muted-foreground">
-                      <ClockIcon aria-hidden="true" className="size-4" />
-                      {formatDuration(s.durationMin)}
-                    </span>
+                    {s.priceKsh === undefined ? (
+                      <span className="type-caption text-muted-foreground">Ask for price</span>
+                    ) : (
+                      <>
+                        <span className="type-price text-lg text-brand">{formatKsh(s.priceKsh)}</span>
+                        <span className="type-caption inline-flex items-center gap-1.5 text-muted-foreground">
+                          <ClockIcon aria-hidden="true" className="size-4" />
+                          {formatDuration(s.durationMin)}
+                        </span>
+                      </>
+                    )}
                   </div>
                   <BookButton variant="outline" icon={false} label="Book" serviceId={s.id} aria-label={`Book ${s.name}`} />
                 </CardFooter>

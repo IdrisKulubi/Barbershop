@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import dynamic from "next/dynamic"
+import Image from "next/image"
 import { MenuIcon } from "lucide-react"
 
 import { BookButton } from "@/components/booking/book-button"
@@ -78,8 +79,9 @@ export function SiteHeader() {
 
   return (
     <header ref={ref} className="fixed inset-x-0 top-3 z-40 px-3 md:top-4 md:px-8">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border bg-background/85 pr-2 pl-6 backdrop-blur-md">
-        <a href="#top" className="flex min-h-11 items-center text-base font-semibold tracking-tight whitespace-nowrap">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border bg-background/85 px-2 backdrop-blur-md">
+        <a href="#top" className="flex min-h-11 items-center gap-3 text-base font-semibold tracking-tight whitespace-nowrap">
+          <Image src="/logo.png" alt="" width={48} height={48} className="size-12 rounded-full" />
           {shop.name}
         </a>
 

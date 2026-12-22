@@ -111,7 +111,7 @@ export function normalizeKenyanPhone(input: string): string | null {
 // ---------- Message ----------
 
 export type BookingDraft = {
-  service: { name: string; priceKsh: number; durationMin: number }
+  service: { name: string; priceKsh?: number; durationMin: number }
   barber?: { name: string }
   dateKey: string
   time: string
@@ -121,10 +121,12 @@ export type BookingDraft = {
 
 export function buildBookingMessage(b: BookingDraft): string {
   return [
-    "Hi! I'd like to book a chair.",
+    "Hi! I'd like to make a booking.",
     "",
-    `Service: ${b.service.name} (${formatKsh(b.service.priceKsh)}, ${formatDuration(b.service.durationMin)})`,
-    ...(b.barber ? [`Barber: ${b.barber.name}`] : []),
+    b.service.priceKsh === undefined
+      ? `Service: ${b.service.name} (please confirm the price)`
+      : `Service: ${b.service.name} (${formatKsh(b.service.priceKsh)}, ${formatDuration(b.service.durationMin)})`,
+    ...(b.barber ? [`With: ${b.barber.name}`] : []),
     `When: ${formatDateKey(b.dateKey)}, ${formatTime(b.time)}`,
     `Name: ${b.name.trim()}`,
     `Phone: ${b.phone}`,

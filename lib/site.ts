@@ -2,7 +2,7 @@
 
 /**
  * Absolute origin of the site. Set NEXT_PUBLIC_SITE_URL once the client's domain is known
- * (e.g. https://kinyozilounge.co.ke). On Vercel the production URL is used automatically.
+ * (e.g. https://alphaking.co.ke). On Vercel the production URL is used automatically.
  */
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ??

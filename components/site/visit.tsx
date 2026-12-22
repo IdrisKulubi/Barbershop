@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 export function Visit() {
   return (
     <section id="visit" aria-labelledby="visit-title" className="border-t">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2 md:gap-16 md:px-8 md:py-32">
+      <div className="page-container grid gap-10 py-20 md:grid-cols-2 md:gap-16 xl:gap-24 md:py-32">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{visitIntro.eyebrow}</p>

@@ -5,22 +5,23 @@ import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-reac
 
 import { ClipReveal, SplitReveal } from "@/components/motion"
 import { Photo } from "@/components/site/photo"
+import { InstagramIcon } from "@/components/site/social-icons"
 import { Button } from "@/components/ui/button"
 import { gallery, galleryIntro, shop } from "@/lib/content"
 import { gsap } from "@/lib/gsap"
 import { useMotion } from "@/lib/use-motion"
 import { cn } from "@/lib/utils"
 
-// Varied heights make the three columns read as masonry. Cycles per column so neighbours differ.
-const shapes = ["aspect-4/5", "aspect-square", "aspect-3/4"] as const
-const COLUMNS = 3
+// Four columns: the one with an extra photo uses squares, the rest tall 2:3 frames, so the columns end level.
+const COLUMNS = 4
 const columns = Array.from({ length: COLUMNS }, (_, c) => gallery.filter((_, i) => i % COLUMNS === c))
-// Columns drift at different speeds on desktop: up, still, down.
-const drift = [-8, 0, 8]
+const tallest = Math.max(...columns.map((c) => c.length))
+// Neighbouring columns drift in opposite directions on desktop.
+const drift = [-4, 4, -4, 4]
 
 /**
- * S7. Desktop (md+): three masonry columns, each image clip-reveals, columns drift at different speeds.
- * Mobile: a swipeable carousel with prev / next and a count; no scroll animation.
+ * S7. Desktop (lg+): four columns, each image clip-reveals, columns drift at different speeds.
+ * Phones and tablets: a swipeable carousel with prev / next and a count; no scroll animation.
  */
 export function Gallery() {
   const ref = React.useRef<HTMLElement>(null)
@@ -44,7 +45,7 @@ export function Gallery() {
 
   return (
     <section ref={ref} id="gallery" aria-labelledby="gallery-title" className="overflow-hidden border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 md:gap-14 md:px-8 md:py-32">
+      <div className="page-container flex flex-col gap-10 py-20 md:gap-14 md:py-32">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex flex-col gap-3">
             <p className="type-eyebrow text-muted-foreground">{galleryIntro.eyebrow}</p>
@@ -59,6 +60,7 @@ export function Gallery() {
               render={<a href={shop.instagram} target="_blank" rel="noopener noreferrer" />}
               className="self-start md:self-auto"
             >
+              <InstagramIcon data-icon="inline-start" />
               {galleryIntro.cta}
               <ArrowUpRightIcon data-icon="inline-end" />
             </Button>
@@ -66,14 +68,14 @@ export function Gallery() {
         </div>
 
         {/* Desktop: masonry columns */}
-        <div className="hidden items-start gap-6 md:flex">
+        <div className="hidden items-start gap-6 lg:flex">
           {columns.map((images, c) => (
-            <ul key={c} data-gallery-col="" className={cn("flex flex-1 flex-col gap-6", c === 1 && "mt-16")}>
-              {images.map((image, i) => (
+            <ul key={c} data-gallery-col="" className="flex flex-1 flex-col gap-6">
+              {images.map((image) => (
                 <li key={image.src}>
-                  <ClipReveal className={cn("relative rounded-4xl border", shapes[(i + c) % shapes.length])}>
+                  <ClipReveal className={cn("relative rounded-4xl border", images.length === tallest ? "aspect-square" : "aspect-2/3")}>
                     <div className="absolute inset-0">
-                      <Photo image={image} fill sizes="(min-width: 1152px) 360px, 33vw" className="object-cover" />
+                      <Photo image={image} fill sizes="25vw" className="object-cover" />
                     </div>
                   </ClipReveal>
                 </li>
@@ -117,19 +119,19 @@ function MobileGallery() {
   }
 
   return (
-    <div className="md:hidden" role="region" aria-roledescription="carousel" aria-label="Gallery photos">
+    <div className="lg:hidden" role="region" aria-roledescription="carousel" aria-label="Gallery photos">
       <ul
         ref={listRef}
         onScroll={onScroll}
-        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-(--page-gutter) flex snap-x snap-mandatory scroll-px-(--page-gutter) gap-3 overflow-x-auto overscroll-x-contain px-(--page-gutter) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {gallery.map((image, i) => (
           <li
             key={image.src}
             aria-label={`${i + 1} of ${gallery.length}`}
-            className="relative aspect-4/5 w-5/6 shrink-0 snap-start overflow-hidden rounded-4xl border"
+            className="relative aspect-4/5 w-5/6 shrink-0 md:w-2/5 snap-start overflow-hidden rounded-4xl border"
           >
-            <Photo image={image} fill sizes="85vw" className="object-cover" />
+            <Photo image={image} fill sizes="(min-width: 768px) 40vw, 85vw" className="object-cover" />
           </li>
         ))}
       </ul>

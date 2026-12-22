@@ -165,10 +165,10 @@ Rules:
 - The shadcn components already use the right step. In your own markup: large containers `rounded-4xl`, images inside cards `rounded-3xl`, small chips `rounded-full`.
 - No radius values outside the scale. No `rounded-[13px]`.
 - Spacing: Tailwind 4px scale. Sections breathe: `py-20 md:py-32`. Cards `p-6`. Gaps via `gap-*` (no `space-y-*`).
-- Layout container: `mx-auto max-w-6xl px-5 md:px-8`.
+- Layout container: `page-container` (almost full width, up to 1920px, shared side gutter).
 - **Elevation is quiet.** Cards come with a hairline ring + soft `shadow-md` (luma default, tuned subtle in `globals.css`). Your own in-flow blocks use `border` only. Larger shadows (`lg`, `xl`) only on floating layers (menus, dialogs, sheets, toasts).
-- No gradients on UI surfaces. The one allowed exception: a bottom scrim on hero photos
-  (`bg-linear-to-t from-background via-background/60 to-transparent`) to keep text legible.
+- No gradients on UI surfaces. The one allowed exception: scrims on hero photos, from `background` to transparent. The bottom one
+  (`via-background/85 via-45%`) keeps text legible; short ones at the top and sides fade each photo into the page.
 
 ---
 
@@ -254,6 +254,8 @@ Confident, warm, brief. Speak like a good barber: no hype, no exclamation marks.
 
 ## 9. Known gaps / decisions
 
+- **Brass stays the accent** (Idris, 2026-12-22), although Alpha King's logo is red and black. It picks up the gold crown
+  in the logo. Red appears only inside the logo and the photos, never as a UI colour.
 - **Dark is default** (`defaultTheme="dark"`, system preference ignored). Light ("Paper") is available
   through a visible toggle to be built in the header.
 - **Forest bands are fixed-tone.** Always put `dark` on the band's element

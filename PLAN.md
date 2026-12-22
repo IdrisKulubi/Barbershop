@@ -23,6 +23,7 @@ Status key: ☐ not started · ◐ in progress · ☑ done
 | 11 | Booking drawer (WhatsApp) | ☑ |
 | 12 | SEO, metadata, OG image, 404 | ☑ |
 | 13 | QA, performance, accessibility, launch | ☐ |
+| 14–20 | Booking system: Neon, provider and admin dashboards (see `BOOKING-PLAN.md`) | ☐ |
 
 ---
 
@@ -83,7 +84,7 @@ Motion demo at `/design-system`.
 **Notes for later phases**
 - Next 16: `priority` on `<Image>` is deprecated → use `preload`.
 - Hero photo via Unsplash: 157KB at 1080w (OK), **339KB at 1920w (over the 200KB budget)**. Phase 4: use `quality={50}` and/or cap `sizes` for the hero.
-- Reviews are sample text and the shop name "Kinyozi Lounge", phone and till are placeholders. `listPlaceholders()` must return `[]` before launch.
+- Real shop since 2026-12-22: Alpha King, Kasarani. What it still has to confirm is in `LAUNCH.md` §1. `listPlaceholders()` must return `[]` before launch.
 
 ## Phase 3: Shell ☑
 
@@ -311,7 +312,7 @@ Motion demo at `/design-system`.
 **Built**
 - `lib/site.ts`: `siteUrl` (`NEXT_PUBLIC_SITE_URL`, else Vercel's production URL, else localhost) and `brandHex`
   (palette hex for generated images and `themeColor`, the only places CSS tokens can't reach).
-- Root `metadata`: `metadataBase`, title template (`%s · Kinyozi Lounge`), local-search description and keywords,
+- Root `metadata`: `metadataBase`, title template (`%s · Alpha King`), local-search description and keywords,
   canonical, Open Graph (`en_KE`) + Twitter `summary_large_image`, `formatDetection.telephone: false`. Copy in `seo`.
 - `app/opengraph-image.tsx`: 1200×630, Obsidian, brass dot + emphasis word, headline from `hero`. Headline in
   Instrument Serif from `assets/fonts/InstrumentSerif-Regular.ttf` (OFL 1.1, licence in `assets/fonts/OFL.txt`;

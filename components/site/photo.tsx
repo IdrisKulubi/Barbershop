@@ -20,13 +20,14 @@ type PhotoProps = Omit<ImageProps, "src" | "alt" | "loader"> & {
 }
 
 /** The only way to render a content photo. Always pass `sizes` with `fill`. */
-export function Photo({ image, maxWidth, ...props }: PhotoProps) {
+export function Photo({ image, maxWidth, style, ...props }: PhotoProps) {
   const isUnsplash = image.src.startsWith("https://images.unsplash.com/")
   return (
     <Image
       src={image.src}
       alt={image.alt}
       loader={isUnsplash ? unsplashLoader(maxWidth) : undefined}
+      style={image.position ? { objectPosition: image.position, ...style } : style}
       {...props}
     />
   )

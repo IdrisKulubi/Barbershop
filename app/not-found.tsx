@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="flex min-h-svh items-center">
-      <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-20 md:px-8">
+      <div className="page-container flex flex-col items-start gap-6 py-20">
         <p className="type-eyebrow text-muted-foreground">{notFoundCopy.eyebrow}</p>
         <h1 className="type-display">{notFoundCopy.title}</h1>
         <p className="type-body-lg max-w-xl text-muted-foreground">{notFoundCopy.body}</p>

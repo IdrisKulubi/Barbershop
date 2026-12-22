@@ -2,7 +2,7 @@ import { Photo } from "@/components/site/photo"
 import { OpenStatus } from "@/components/site/open-status"
 import { Badge } from "@/components/ui/badge"
 import { barbers, gallery, listPlaceholders, photos, services, shop, type ImageRef } from "@/lib/content"
-import { formatDuration, formatKsh, formatPhone, formatTime } from "@/lib/format"
+import { formatDuration, formatPrice, formatPhone, formatTime } from "@/lib/format"
 import { DAY_LABEL, DAYS } from "@/lib/hours"
 
 /** Every image in lib/content.ts, deduplicated, so a broken photo is obvious. */
@@ -72,7 +72,7 @@ export function ContentCheck() {
                     {s.name} {s.popular && <Badge variant="secondary">Popular</Badge>}
                   </th>
                   <td className="py-1.5 text-muted-foreground">{formatDuration(s.durationMin)}</td>
-                  <td className="type-price py-1.5 text-right text-brand">{formatKsh(s.priceKsh)}</td>
+                  <td className="type-price py-1.5 text-right text-brand">{formatPrice(s.priceKsh)}</td>
                 </tr>
               ))}
             </tbody>

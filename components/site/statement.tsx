@@ -8,8 +8,8 @@ import { statement } from "@/lib/content"
 export function Statement() {
   return (
     <section aria-label="Our promise" className="flex min-h-[70svh] items-center border-t bg-background md:min-h-svh">
-      <div className="mx-auto flex w-full max-w-6xl items-center px-5 py-20 md:px-8 md:py-32">
-        <ScrubWords as="p" pin className="type-statement mx-auto max-w-5xl text-center text-balance">
+      <div className="page-container flex items-center py-20 md:py-32">
+        <ScrubWords as="p" pin className="type-statement mx-auto max-w-7xl text-center text-balance">
           {statement}
         </ScrubWords>
       </div>

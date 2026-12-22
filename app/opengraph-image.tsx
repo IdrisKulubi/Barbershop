@@ -21,6 +21,8 @@ export default async function Image() {
   const serif = existsSync(SERIF_PATH) ? await readFile(SERIF_PATH) : null
   const sans = serif && existsSync(SANS_PATH) ? await readFile(SANS_PATH) : null
 
+  const logo = `data:image/png;base64,${(await readFile(join(process.cwd(), "public/logo.png"))).toString("base64")}`
+
   return new ImageResponse(
     (
       <div
@@ -37,7 +39,8 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: brandHex.stone, letterSpacing: 4 }}>
-          <div style={{ width: 14, height: 14, borderRadius: 999, background: brandHex.brass }} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img> only */}
+          <img src={logo} alt="" width={112} height={112} style={{ borderRadius: 999 }} />
           {`${shop.area.toUpperCase()} · NAIROBI`}
         </div>
         <div
@@ -59,7 +62,7 @@ export default async function Image() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: brandHex.stone }}>
           <span style={{ color: brandHex.bone }}>{shop.name}</span>
-          <span>Cuts · Beard · Hot towel shaves</span>
+          <span>Cuts · Shaves · Massage · Spa</span>
         </div>
       </div>
     ),

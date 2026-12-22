@@ -2,7 +2,7 @@
 
 import { formatKsh } from "@/lib/format"
 import { DAYS, type Day } from "@/lib/hours"
-import { services, shop, hero } from "@/lib/content"
+import { hero, seo, services, shop } from "@/lib/content"
 
 const SCHEMA_DAY: Record<Day, string> = {
   mon: "Monday",
@@ -14,8 +14,10 @@ const SCHEMA_DAY: Record<Day, string> = {
   sun: "Sunday",
 }
 
-export function priceRange(): string {
-  const prices = services.map((s) => s.priceKsh)
+/** Undefined (left out of the JSON-LD) until prices are known. */
+export function priceRange(): string | undefined {
+  const prices = services.flatMap((s) => s.priceKsh ?? [])
+  if (!prices.length) return undefined
   return `${formatKsh(Math.min(...prices))}–${formatKsh(Math.max(...prices))}`.replace(/\u00A0/g, " ")
 }
 
@@ -38,13 +40,12 @@ export function localBusinessJsonLd(siteUrl: string) {
     "@type": "HairSalon",
     "@id": `${siteUrl}/#business`,
     name: shop.name,
-    description: shop.tagline,
+    description: seo.description,
     url: siteUrl,
-    image: `${hero.photo.src}?w=1200&q=60&auto=format&fit=max`,
+    image: new URL(hero.photo.src, siteUrl).href,
     telephone: shop.phone,
     priceRange: priceRange(),
     currenciesAccepted: "KES",
-    paymentAccepted: "Cash, Credit Card, M-Pesa",
     address: {
       "@type": "PostalAddress",
       streetAddress: shop.address,

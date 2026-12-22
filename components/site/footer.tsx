@@ -1,6 +1,7 @@
 import { BookButton } from "@/components/booking/book-button"
 import { SplitReveal } from "@/components/motion"
 import { OpenStatus } from "@/components/site/open-status"
+import { InstagramIcon, TikTokIcon } from "@/components/site/social-icons"
 import { Separator } from "@/components/ui/separator"
 import { nav, shop } from "@/lib/content"
 import { formatPhone } from "@/lib/format"
@@ -9,7 +10,7 @@ function FooterLink({ href, children, external }: { href: string; children: Reac
   return (
     <a
       href={href}
-      className="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex min-h-11 items-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground"
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}
@@ -32,7 +33,7 @@ export function SiteFooter() {
 
   return (
     <footer id="footer" className="dark overflow-hidden border-t bg-background text-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-5 pt-20 pb-10 md:px-8 md:pt-28">
+      <div className="page-container flex flex-col gap-16 pt-20 pb-10 md:pt-28">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col items-start gap-5">
             <p className="type-headline max-w-sm">Walk in sharp. Walk out sharper.</p>
@@ -61,14 +62,10 @@ export function SiteFooter() {
             <li>
               <FooterLink href={`tel:${shop.phone}`}>{formatPhone(shop.phone)}</FooterLink>
             </li>
-            <li>
-              <FooterLink href={`https://wa.me/${shop.whatsapp}`} external>
-                WhatsApp
-              </FooterLink>
-            </li>
             {shop.instagram && (
               <li>
                 <FooterLink href={shop.instagram} external>
+                  <InstagramIcon className="size-5" />
                   Instagram
                 </FooterLink>
               </li>
@@ -76,6 +73,7 @@ export function SiteFooter() {
             {shop.tiktok && (
               <li>
                 <FooterLink href={shop.tiktok} external>
+                  <TikTokIcon className="size-5" />
                   TikTok
                 </FooterLink>
               </li>
@@ -93,7 +91,7 @@ export function SiteFooter() {
             <p>
               © {year} {shop.name}. All rights reserved.
             </p>
-            <p>Prices in KSh. Cash, card and M-Pesa.</p>
+            <p>{shop.tagline}</p>
           </div>
         </div>
       </div>

@@ -96,11 +96,16 @@ describe("message", () => {
     expect(m).toContain("When: Tuesday 22 December, 3:30pm")
     expect(m).toContain("Name: Brian\n")
     expect(m).toContain("Phone: +254712345678")
-    expect(m).not.toContain("Barber:")
+    expect(m).not.toContain("With:")
     expect(m).not.toMatch(/\u00A0/)
   })
+  it("asks for the price when the shop has not set one", () => {
+    const m = buildBookingMessage({ ...draft, service: { name: "Massage", durationMin: 60 } })
+    expect(m).toContain("Service: Massage (please confirm the price)")
+    expect(m).not.toMatch(/KSh|undefined/)
+  })
   it("adds the barber when chosen", () => {
-    expect(buildBookingMessage({ ...draft, barber: { name: "Kevin O." } })).toContain("Barber: Kevin O.")
+    expect(buildBookingMessage({ ...draft, barber: { name: "Kevin O." } })).toContain("With: Kevin O.")
   })
   it("encodes into a wa.me link", () => {
     const url = whatsappLink("254700000000", "Hi & bye\nok")
