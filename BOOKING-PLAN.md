@@ -205,7 +205,7 @@ editing the request.
 - Bookings nobody marked stay under "Not marked yet" for 14 days.
 - Someone switched off keeps their Personal bookings, and nobody else sees them. Phase 19 must let the admin move them.
 
-## Phase 19: Admin dashboard ☐
+## Phase 19: Admin dashboard ☑
 
 - `/admin`: today at a glance, then bookings by day, by service, by provider, busiest hours, General vs Personal, no-show rate.
   Range: today, 7 days, 30 days.
@@ -214,7 +214,19 @@ editing the request.
 
 **Done when:** every number matches a direct database query on test data; charts are readable in dark, light and at 375px.
 
-## Phase 20: Security review and go live ☐
+**Built**
+- The rules are in `lib/admin-bookings.ts`, `lib/services-admin.ts` and `lib/stats.ts`. Every action checks for an admin first.
+- The admin can book any day and time, also outside opening hours. The one hard limit: nobody gets two clients at the very same time.
+- Cancelled bookings are left out of every chart, so each chart adds up to the total. No-show rate counts marked bookings only.
+- "Chose a person" means the client asked for them by name. Bookings from General count as "Anyone available", also once taken.
+- Prices, minutes and on/off now come from the database, and the home page updates as soon as the admin saves. Photos and
+  descriptions stay in `lib/content.ts`. A booking keeps the price it was made with.
+- The booking search never puts a client's name or number in the page address, so it stays out of browser history and server logs.
+- A person's page shows their upcoming bookings and can move them all to General. The dashboard warns about bookings held by
+  someone switched off, and about earlier ones nobody marked.
+- Clients aren't told automatically when the admin moves or cancels a booking. The screens remind the admin to call.
+
+## Phase 20: Security review and go live ◐ (built; the live steps are left)
 
 - Try to break it: other people's bookings, forged ids, role changes, repeated logins, scripted bookings, script in the note field.
 - Dependency audit, headers check, a restore tested from Neon.
@@ -224,6 +236,20 @@ editing the request.
 - Separate Neon branches for development and live. Seed password removed after first login.
 
 **Done when:** each attack above has a test that fails safely, and the owner has used the system on a real phone.
+
+**Built**
+- Every attack above has a test: `db/security.db.test.ts`, `lib/security.test.ts` (also fails if a new staff page or action forgets
+  to check who is asking), and the earlier ones for logins, other providers' bookings and two clients at once.
+- **Security headers** (`lib/security-headers.ts`). Staff and booking pages get a fresh policy per visit from `proxy.ts`: an
+  injected script doesn't run. Public pages are static files, so theirs still allows inline scripts; they show nothing visitors type.
+- **Limits**: 300 looks at free times per 10 minutes and 60 bookings a day per address, on top of the earlier ones.
+- **Clients' details** (`lib/retention.ts`): name, phone and note go 12 months after the visit, every night. The booking stays in the
+  numbers. The admin can do it at once when a client asks. `/privacy` says all this, linked from the form and the footer.
+- Dependencies: one known issue, in a tool used only for making migrations (an old `esbuild` inside `drizzle-kit`). It never runs
+  on the site.
+- There is no seed password: `pnpm db:owner` asks for it in the terminal.
+
+**Left**, in `LAUNCH.md` §2: separate branches, the restore, deploying, the regulator, and the owner on a real phone.
 
 ---
 

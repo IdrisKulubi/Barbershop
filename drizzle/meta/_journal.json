@@ -29,6 +29,13 @@
       "when": 1797984581503,
       "tag": "0003_booking_taken_at",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797988282842,
+      "tag": "0004_client_details_removal",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@
 import * as React from "react"
 import dynamic from "next/dynamic"
 
+import type { Service } from "@/lib/content"
 import type { TeamMember } from "@/lib/data/team"
 
 export type BookingOptions = {
@@ -24,7 +25,9 @@ export function useBooking() {
 // The flow (Calendar, Drawer/Dialog, Toaster, sonner) is only downloaded the first time someone taps "Book".
 const BookingDialog = dynamic(() => import("./booking-dialog").then((m) => m.BookingDialog), { ssr: false })
 
-export function BookingProvider({ team, children }: { team: TeamMember[]; children: React.ReactNode }) {
+type Props = { team: TeamMember[]; services: Service[]; children: React.ReactNode }
+
+export function BookingProvider({ team, services, children }: Props) {
   const [state, setState] = React.useState<{ open: boolean; opts: BookingOptions; key: number; loaded: boolean; desktop: boolean }>({
     open: false,
     opts: {},
@@ -53,6 +56,7 @@ export function BookingProvider({ team, children }: { team: TeamMember[]; childr
       {state.loaded && (
         <BookingDialog
           team={team}
+          services={services}
           open={state.open}
           onOpenChange={onOpenChange}
           options={state.opts}

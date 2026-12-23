@@ -1,0 +1,2 @@
+ALTER TABLE "booking" ALTER COLUMN "client_phone" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "booking" ADD CONSTRAINT "booking_removed_ck" CHECK ("booking"."client_phone" is not null or "booking"."client_name" = 'Removed');

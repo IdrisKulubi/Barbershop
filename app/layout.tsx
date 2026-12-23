@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { motionScript, themeScript } from "@/lib/boot-scripts"
 import { seo, shop } from "@/lib/content"
 import { brandHex, siteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -27,10 +28,6 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
-
-// Adds `motion` to <html> before first paint when JS runs and reduced motion is off.
-// CSS only hides [data-reveal] elements under `.motion`, so no-JS and reduced-motion users see everything.
-const motionScript = `(function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("motion")}}catch(e){}})()`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -76,6 +73,7 @@ export default function RootLayout({
       )}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
       <body>

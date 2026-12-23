@@ -2,13 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarIcon, UsersIcon } from "lucide-react"
+import { CalendarIcon, ChartColumnIcon, ScissorsIcon, UsersIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { PendingIcon } from "@/components/staff/pending-icon"
 
 const adminTabs = [
-  { href: "/admin", label: "Today", icon: CalendarIcon },
+  { href: "/admin", label: "Today", icon: ChartColumnIcon },
+  { href: "/admin/bookings", label: "Bookings", icon: CalendarIcon },
+  { href: "/admin/services", label: "Services", icon: ScissorsIcon },
   { href: "/admin/people", label: "People", icon: UsersIcon },
 ]
 
@@ -24,7 +26,7 @@ export function StaffNav({ placement }: { placement: "header" | "bottom" }) {
       aria-label="Admin"
       className={cn(
         bottom
-          ? "fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
           : "hidden items-center gap-1 md:flex"
       )}
     >

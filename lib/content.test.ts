@@ -8,7 +8,7 @@ describe("fromPrice", () => {
       const prices = services.filter((s) => s.category === tile.id).map((s) => s.priceKsh)
       expect(prices.length).toBeGreaterThan(0)
       const known = prices.filter((p) => p !== undefined)
-      expect(fromPrice(tile.id)).toBe(known.length === prices.length ? Math.min(...known) : null)
+      expect(fromPrice(services, tile.id)).toBe(known.length === prices.length ? Math.min(...known) : null)
     }
   })
 })

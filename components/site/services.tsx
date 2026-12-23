@@ -10,7 +10,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { serviceCategories, services, servicesIntro } from "@/lib/content"
+import { serviceCategories, servicesIntro, type Service } from "@/lib/content"
 import { formatDuration, formatKsh } from "@/lib/format"
 import { gsap, ScrollTrigger } from "@/lib/gsap"
 import { distance, duration, ease, media, stagger, trigger } from "@/lib/motion"
@@ -28,7 +28,7 @@ const filters: { id: ServiceFilter; label: string }[] = [{ id: "all", label: "Al
  * S4: the price list. The filter is shared with the category tiles (lib/service-filter.ts).
  * Changing it: visible cards fade out (0.2s), the list re-renders, the new cards stagger in.
  */
-export function Services() {
+export function Services({ services }: { services: Service[] }) {
   const ref = React.useRef<HTMLElement>(null)
   const listRef = React.useRef<HTMLUListElement>(null)
   const filter = React.useSyncExternalStore(subscribeServiceFilter, getServiceFilter, () => "all" as const)
@@ -149,7 +149,9 @@ export function Services() {
           ))}
         </ul>
 
-        <p className="type-caption text-muted-foreground">{servicesIntro.note}</p>
+        {services.some((s) => s.priceKsh === undefined) && (
+          <p className="type-caption text-muted-foreground">{servicesIntro.note}</p>
+        )}
       </div>
     </section>
   )

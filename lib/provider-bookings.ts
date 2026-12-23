@@ -126,6 +126,7 @@ function changeFor(action: ProviderAction, me: Me, now: Date): Change {
         when: and(
           mine,
           or(eq(booking.status, "done"), eq(booking.status, "no_show")),
+          isNotNull(booking.clientPhone),
           gte(booking.startsAt, instantOf(addDays(today, -UNMARKED_DAYS), "00:00"))
         ),
         set: { status: "booked" },

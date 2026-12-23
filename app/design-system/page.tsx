@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { CalendarIcon, ScissorsIcon } from "lucide-react"
 
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -46,6 +47,8 @@ const contrast = [
 ]
 
 export default function DesignSystemPage() {
+  // Internal: not on the live site.
+  if (process.env.VERCEL_ENV === "production") notFound()
   return (
     <main id="main" tabIndex={-1} className="mx-auto flex max-w-6xl flex-col gap-20 px-5 py-16 md:px-8 md:py-24">
       <header className="flex items-start justify-between gap-6">

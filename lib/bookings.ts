@@ -8,7 +8,7 @@ import defaultDb, { type DbOrTx } from "@/db/drizzle"
 import { appUser, booking, provider, service, type BookingStatus } from "@/db/schema"
 import { audit } from "@/lib/audit"
 import { freeTimes } from "@/lib/availability"
-import { addDays, instantOf, normalizeKenyanPhone, shopTimeOf, slotsFor } from "@/lib/booking"
+import { addDays, instantOf, isBookableDay, normalizeKenyanPhone, shopTimeOf, slotsFor } from "@/lib/booking"
 import { shop } from "@/lib/content"
 import { isOpenForBooking } from "@/lib/data/team"
 import { takeAttempt } from "@/lib/rate-limit"
@@ -64,6 +64,8 @@ async function dayFor(db: DbOrTx, { serviceId, person, dateKey }: WantedInput, n
 export async function getFreeTimes(input: unknown, { db = defaultDb, now = new Date() }: { db?: DbOrTx; now?: Date } = {}) {
   const parsed = wantedInput.safeParse(input)
   if (!parsed.success) return null
+  // Closed, past or too far ahead: answered without asking the database.
+  if (!isBookableDay(parsed.data.dateKey, { hours: shop.hours, now, timeZone: shop.timezone })) return []
   return (await dayFor(db, parsed.data, now))?.free ?? null
 }
 
@@ -125,7 +127,7 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 // No 0/O, 1/I/L: clients read this out at the counter.
 const REFERENCE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
-const newReference = () => `AK-${Array.from({ length: 5 }, () => REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)]).join("")}`
+export const newReference = () => `AK-${Array.from({ length: 5 }, () => REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)]).join("")}`
 
 export async function createBooking(
   input: unknown,
@@ -140,6 +142,7 @@ export async function createBooking(
   // Generous per address: on mobile data, many people in Nairobi share one.
   const allowed =
     (await takeAttempt(db, { scope: "booking", value: address, max: 30, windowMinutes: 60 })) &&
+    (await takeAttempt(db, { scope: "booking-day", value: address, max: 60, windowMinutes: 24 * 60 })) &&
     (await takeAttempt(db, { scope: "booking-phone", value: data.phone, max: 10, windowMinutes: 60 }))
   if (!allowed) return { ok: false, reason: "refused" }
 

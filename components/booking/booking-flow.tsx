@@ -29,7 +29,7 @@ import {
   shopToday,
 } from "@/lib/booking"
 import type { BookingView } from "@/lib/bookings"
-import { bookingCopy as copy, services, shop } from "@/lib/content"
+import { bookingCopy as copy, shop, type Service } from "@/lib/content"
 import type { TeamMember } from "@/lib/data/team"
 import { formatDuration, formatPrice, formatTime, initials } from "@/lib/format"
 import { gsap } from "@/lib/gsap"
@@ -45,9 +45,9 @@ const STEPS = copy.steps.length
 /** 128 random bits. (crypto.randomUUID needs https, which a phone testing over Wi-Fi doesn't have.) */
 const newRequestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("")
 
-type Props = { team: TeamMember[]; options: BookingOptions; onDone: () => void }
+type Props = { team: TeamMember[]; services: Service[]; options: BookingOptions; onDone: () => void }
 
-export function BookingFlow({ team, options, onDone }: Props) {
+export function BookingFlow({ team, services, options, onDone }: Props) {
   const preselected = services.some((s) => s.id === options.serviceId) ? options.serviceId! : ""
   // Came from someone's own "Book" button: no need to ask who.
   const knownPerson = team.some((b) => b.id === options.barberId)
@@ -346,13 +346,23 @@ export function BookingFlow({ team, options, onDone }: Props) {
                 <FieldLabel htmlFor="booking-note">{copy.noteLabel}</FieldLabel>
                 <Textarea
                   id="booking-note"
+                  aria-describedby="booking-note-hint"
                   rows={2}
                   maxLength={200}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   className="md:text-base"
                 />
+                <FieldDescription id="booking-note-hint">{copy.noteHint}</FieldDescription>
               </Field>
+              {/* A new tab, so the booking they're filling in isn't lost. */}
+              <a
+                href="/privacy"
+                target="_blank"
+                className="type-caption inline-flex min-h-11 items-center self-start text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                {copy.privacy}
+              </a>
               {/* Bots fill in every field; people never see this one. */}
               <div aria-hidden className="absolute -left-full size-px overflow-hidden">
                 <input tabIndex={-1} autoComplete="off" name="fax_number" value={trap} onChange={(e) => setTrap(e.target.value)} />

@@ -103,6 +103,9 @@ export const service = pgTable(
 
 // ---------- Bookings ----------
 
+/** In place of the client's name once their details are removed (lib/retention.ts). */
+export const REMOVED_NAME = "Removed"
+
 export const booking = pgTable(
   "booking",
   {
@@ -124,7 +127,8 @@ export const booking = pgTable(
     /** An estimate: start + the service's usual length. Never blocks another booking. */
     endsAt: tstz("ends_at").notNull(),
     clientName: text("client_name").notNull(),
-    clientPhone: text("client_phone").notNull(),
+    /** Empty only once the client's details are removed. */
+    clientPhone: text("client_phone"),
     note: text("note"),
     status: bookingStatusEnum("status").notNull().default("booked"),
     /** SHA-256 of the token in the client's private link. The token itself is never stored. */
@@ -148,6 +152,7 @@ export const booking = pgTable(
     check("booking_time_ck", sql`${t.endsAt} > ${t.startsAt}`),
     check("booking_name_ck", sql`char_length(${t.clientName}) between 1 and 80`),
     check("booking_note_ck", sql`char_length(${t.note}) <= 200`),
+    check("booking_removed_ck", sql`${t.clientPhone} is not null or ${t.clientName} = 'Removed'`),
     check("booking_phone_ck", sql`${t.clientPhone} ~ ${E164}`),
   ]
 )

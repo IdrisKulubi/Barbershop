@@ -13,11 +13,12 @@ import {
 } from "@/components/ui/dialog"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Toaster } from "@/components/ui/sonner"
-import { bookingCopy as copy } from "@/lib/content"
+import { bookingCopy as copy, type Service } from "@/lib/content"
 import type { TeamMember } from "@/lib/data/team"
 
 type Props = {
   team: TeamMember[]
+  services: Service[]
   open: boolean
   onOpenChange: (open: boolean) => void
   options: BookingOptions
@@ -26,13 +27,13 @@ type Props = {
 }
 
 /** Dialog on md+, bottom Drawer on phones. Same flow inside. */
-export function BookingDialog({ team, open, onOpenChange, options, flowKey, desktop }: Props) {
+export function BookingDialog({ team, services, open, onOpenChange, options, flowKey, desktop }: Props) {
   // Opened from code, not a Trigger, so tell the popup where focus goes back to. (Falls back to the default.)
   const finalFocus = React.useCallback(() => {
     const el = options.opener
     return el && el.isConnected ? el : true
   }, [options.opener])
-  const flow = <BookingFlow key={flowKey} team={team} options={options} onDone={() => onOpenChange(false)} />
+  const flow = <BookingFlow key={flowKey} team={team} services={services} options={options} onDone={() => onOpenChange(false)} />
 
   return (
     <>

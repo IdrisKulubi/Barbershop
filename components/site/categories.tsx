@@ -4,7 +4,7 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { ClipReveal, SplitReveal } from "@/components/motion"
 import { Photo } from "@/components/site/photo"
-import { categoriesIntro, categoryTiles, fromPrice } from "@/lib/content"
+import { categoriesIntro, categoryTiles, fromPrice, type Service } from "@/lib/content"
 import { formatKsh } from "@/lib/format"
 import { setServiceFilter } from "@/lib/service-filter"
 
@@ -12,7 +12,7 @@ import { setServiceFilter } from "@/lib/service-filter"
  * S2: three big photo tiles. Each is one link: it sets the Services filter, then the anchor scrolls there.
  * Tiles are fixed-tone dark (`dark`) because their text sits on a photo + scrim in both themes.
  */
-export function Categories() {
+export function Categories({ services }: { services: Service[] }) {
   return (
     <section id="categories" aria-labelledby="categories-title">
       <div className="page-container flex flex-col gap-10 py-20 md:gap-14 md:py-32">
@@ -25,7 +25,7 @@ export function Categories() {
 
         <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
           {categoryTiles.map((tile, i) => {
-            const from = fromPrice(tile.id)
+            const from = fromPrice(services, tile.id)
             return (
             <li key={tile.id}>
               <ClipReveal delay={i * 0.12} className="group dark relative aspect-4/5 rounded-4xl border md:aspect-3/5 xl:aspect-4/5">

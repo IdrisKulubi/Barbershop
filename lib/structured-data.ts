@@ -2,7 +2,7 @@
 
 import { formatKsh } from "@/lib/format"
 import { DAYS, type Day } from "@/lib/hours"
-import { hero, seo, services, shop } from "@/lib/content"
+import { hero, seo, shop, type Service } from "@/lib/content"
 
 const SCHEMA_DAY: Record<Day, string> = {
   mon: "Monday",
@@ -15,13 +15,13 @@ const SCHEMA_DAY: Record<Day, string> = {
 }
 
 /** Undefined (left out of the JSON-LD) until prices are known. */
-export function priceRange(): string | undefined {
+export function priceRange(services: Service[]): string | undefined {
   const prices = services.flatMap((s) => s.priceKsh ?? [])
   if (!prices.length) return undefined
   return `${formatKsh(Math.min(...prices))}–${formatKsh(Math.max(...prices))}`.replace(/\u00A0/g, " ")
 }
 
-export function localBusinessJsonLd(siteUrl: string) {
+export function localBusinessJsonLd(siteUrl: string, services: Service[]) {
   // Consecutive days with identical hours share one spec, as Google prefers.
   const groups: { days: Day[]; opens: string; closes: string }[] = []
   for (const day of DAYS) {
@@ -44,7 +44,7 @@ export function localBusinessJsonLd(siteUrl: string) {
     url: siteUrl,
     image: new URL(hero.photo.src, siteUrl).href,
     telephone: shop.phone,
-    priceRange: priceRange(),
+    priceRange: priceRange(services),
     currenciesAccepted: "KES",
     address: {
       "@type": "PostalAddress",

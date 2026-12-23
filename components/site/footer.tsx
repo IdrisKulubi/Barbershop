@@ -92,6 +92,9 @@ export function SiteFooter() {
               © {year} {shop.name}. All rights reserved.
             </p>
             <p>{shop.tagline}</p>
+            <a href="/privacy" className="-my-3 inline-flex min-h-11 items-center self-start underline-offset-4 hover:text-foreground hover:underline">
+              Privacy
+            </a>
           </div>
         </div>
       </div>

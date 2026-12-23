@@ -8,6 +8,8 @@ import { EditPersonForm, LoginSection } from "@/components/staff/person-forms"
 import { PendingIcon } from "@/components/staff/pending-icon"
 import { StaffHeader } from "@/components/staff/staff-header"
 import { Button } from "@/components/ui/button"
+import { MoveToGeneral } from "@/components/staff/admin-booking-forms"
+import { countUpcoming } from "@/lib/admin-bookings"
 import { requireRole } from "@/lib/auth/session"
 import { getPerson, type Person } from "@/lib/data/people"
 
@@ -31,6 +33,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const person = await getPerson((await params).id)
   if (!person) notFound()
   const { login } = person
+  const upcoming = await countUpcoming(person.id)
 
   return (
     <>
@@ -51,6 +54,33 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
         </div>
+
+        {upcoming > 0 && (
+          <section aria-labelledby="bookings-title" className="flex flex-col gap-6 border-t pt-8">
+            <div className="flex flex-col gap-2">
+              <h2 id="bookings-title" className="type-title">
+                {upcoming} {upcoming === 1 ? "booking" : "bookings"} ahead
+              </h2>
+              <p className="type-body text-muted-foreground">
+                {person.status === "off"
+                  ? "They're switched off, so nobody sees these clients. Move them to General, or give them to someone one by one."
+                  : "If they're away, move these to General so someone else can take them."}
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Button
+                variant="outline"
+                size="lg"
+                nativeButton={false}
+                className="w-full"
+                render={<Link href={`/admin/bookings?person=${person.id}`} />}
+              >
+                See them
+              </Button>
+              <MoveToGeneral providerId={person.id} name={person.name} count={upcoming} />
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="login-title" className="flex flex-col gap-6 border-t pt-8">
           <div className="flex flex-col gap-2">

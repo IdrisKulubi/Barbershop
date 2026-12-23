@@ -14,6 +14,8 @@ function ThemeProvider({
       defaultTheme="dark"
       enableSystem={false}
       disableTransitionOnChange
+      // Not run: lib/boot-scripts.ts does this job, with a fixed text the security policy can recognise.
+      scriptProps={{ type: "text/plain" }}
       {...props}
     >
       {children}

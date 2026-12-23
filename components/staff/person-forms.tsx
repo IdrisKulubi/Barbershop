@@ -5,47 +5,18 @@ import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
 import { CheckIcon } from "lucide-react"
 
+import { Confirm, FormError, SAVE_FAILED, SubmitButton } from "@/components/staff/form-bits"
 import { NewLoginCard } from "@/components/staff/new-login-card"
 import { TextField } from "@/components/staff/text-field"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { addPerson, editPerson, giveLogin, resetPassword, setPersonActive, type PersonState } from "@/lib/actions/people"
 import type { NewLogin, PersonErrors } from "@/lib/auth/people"
 
-const FAILED = "That didn't work. Check your connection and try again."
-
 // ---------- Pieces ----------
-
-function FormError({ children }: { children?: string }) {
-  if (!children) return null
-  return (
-    <Alert variant="destructive">
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
-  )
-}
-
-function SubmitButton({ pending, label, busy }: { pending: boolean; label: string; busy: string }) {
-  return (
-    <Button type="submit" size="lg" disabled={pending} className="w-full">
-      {pending && <Spinner data-icon="inline-start" />}
-      {pending ? busy : label}
-    </Button>
-  )
-}
 
 const NameField = ({ initial, error }: { initial?: string; error?: string }) => (
   <TextField name="name" label="Name" hint="Clients see this on the site." initial={initial} error={error} autoComplete="off" required maxLength={40} />
@@ -211,18 +182,18 @@ export function LoginSection({ providerId, name, hasLogin, isActive }: LoginProp
         await work()
       } catch (e) {
         unstable_rethrow(e) // signed out meanwhile: let the redirect happen
-        setError(FAILED)
+        setError(SAVE_FAILED)
       }
     })
   const switchTo = (active: boolean) =>
     run(async () => {
       const result = await setPersonActive(providerId, active)
-      if (!result.ok) setError(result.errors.form ?? FAILED)
+      if (!result.ok) setError(result.errors.form ?? SAVE_FAILED)
     })
   const newPassword = () =>
     run(async () => {
       const result = await resetPassword(providerId)
-      if (!result.ok) return setError(result.errors.form ?? FAILED)
+      if (!result.ok) return setError(result.errors.form ?? SAVE_FAILED)
       setClosed(false)
       setReset(result.login)
     })
@@ -257,41 +228,5 @@ export function LoginSection({ providerId, name, hasLogin, isActive }: LoginProp
         </Button>
       )}
     </div>
-  )
-}
-
-type ConfirmProps = {
-  trigger: string
-  title: string
-  body: string
-  confirm: string
-  destructive?: boolean
-  pending: boolean
-  onConfirm: () => void
-}
-
-function Confirm({ trigger, title, body, confirm, destructive, pending, onConfirm }: ConfirmProps) {
-  return (
-    <Dialog>
-      <DialogTrigger
-        disabled={pending}
-        render={<Button type="button" variant={destructive ? "destructive" : "outline"} size="lg" className="w-full" />}
-      >
-        {pending && <Spinner data-icon="inline-start" />}
-        {trigger}
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{body}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-          <DialogClose render={<Button variant={destructive ? "destructive" : "default"} />} onClick={onConfirm}>
-            {confirm}
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }

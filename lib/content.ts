@@ -186,6 +186,8 @@ export const bookingCopy = {
   phoneLabel: "Phone number",
   phoneHint: "Kenyan mobile, e.g. 0712 345 678. We only use it for this booking.",
   noteLabel: "Anything we should know? (optional)",
+  noteHint: "Please leave out anything about your health. Tell us at the shop instead.",
+  privacy: "What we do with your details",
   nameError: "Enter your name.",
   phoneError: "Enter a Kenyan mobile number, like 0712 345 678 or +254 712 345 678.",
   next: "Continue",
@@ -195,6 +197,73 @@ export const bookingCopy = {
   refused: "We can't take this booking online. Please call us and we'll sort it out.",
   failed: "Your booking didn't go through. Check your connection and try again.",
   call: "Call the shop",
+}
+
+/** How long clients' details are kept (lib/retention.ts removes them every night). */
+export const KEEP_MONTHS = 12
+
+/**
+ * /privacy. Every sentence must stay true: change it together with what the system does.
+ * To be read and agreed by the shop's owner before going live.
+ */
+export const privacyCopy = {
+  title: "Your details",
+  intro: "What we ask for when you book, why, and what you can ask us to do.",
+  updated: "23 December 2026",
+  sections: [
+    {
+      title: "What we ask for",
+      body: [
+        "Your name, your phone number, and the service, person, day and time you choose. You can add a note, but you don't have to.",
+        "Please don't write about your health in the note. Tell us at the shop instead.",
+        "You don't have to give us these details. Without them we can't hold a time for you online, but you can still call or walk in.",
+      ],
+    },
+    {
+      title: "What we use them for",
+      body: [
+        "To hold your time, know who is coming, and call you if something changes. We don't send adverts, and we don't sell your details or share them for advertising.",
+        "We count bookings to see how busy the shop is. Those numbers don't show who you are.",
+      ],
+    },
+    {
+      title: "Who can see them",
+      body: [
+        "The shop's owner and the person who serves you. If you chose “Anyone available”, the whole team sees your name and note, but your phone number only shows to whoever takes the booking.",
+        "Two companies run the systems behind this site for us: Vercel (the website) and Neon (the database). Your details are stored in the United States.",
+      ],
+    },
+    {
+      title: "How we protect them",
+      body: [
+        "Everything is sent encrypted. Our team logs in with their own passwords, and sees only what they need. Your booking opens only with your private link, so keep it to yourself.",
+        "To stop abuse, we count requests from each internet address for up to two days, in scrambled form.",
+      ],
+    },
+    {
+      title: "How long we keep them",
+      body: [
+        `We remove your name, phone number and note ${KEEP_MONTHS} months after your visit. The booking stays in our numbers without them.`,
+      ],
+    },
+    {
+      title: "On your phone or computer",
+      body: [
+        "We don't use tracking or advertising cookies. The site only remembers whether you chose light or dark. Our team's login uses cookies, only to keep them logged in.",
+      ],
+    },
+    {
+      title: "Booking for a child",
+      body: ["A parent or guardian should make the booking, with their own name and phone number."],
+    },
+    {
+      title: "What you can ask for",
+      body: [
+        "You can ask to see your details, correct them, have them deleted, or stop us using them. Call us or ask at the shop.",
+        "If you're not happy with our answer, you can complain to Kenya's Office of the Data Protection Commissioner at odpc.go.ke.",
+      ],
+    },
+  ],
 }
 
 /** After booking, and on the client's private booking page. */
@@ -411,8 +480,8 @@ export const categoryTiles: {
 ]
 
 /** Lowest price in a category, for "From KSh …". Null until every service in it has a price. */
-export function fromPrice(category: ServiceCategory): number | null {
-  const prices = services.filter((s) => s.category === category).map((s) => s.priceKsh)
+export function fromPrice(offered: Service[], category: ServiceCategory): number | null {
+  const prices = offered.filter((s) => s.category === category).map((s) => s.priceKsh)
   return prices.length && prices.every((p) => p !== undefined) ? Math.min(...prices) : null
 }
 

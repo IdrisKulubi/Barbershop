@@ -4,7 +4,7 @@ import { services, shop } from "@/lib/content"
 import { localBusinessJsonLd, priceRange, serializeJsonLd } from "@/lib/structured-data"
 
 describe("structured data", () => {
-  const ld = localBusinessJsonLd("https://example.co.ke")
+  const ld = localBusinessJsonLd("https://example.co.ke", services)
 
   it("describes the shop", () => {
     expect(ld["@type"]).toBe("HairSalon")
@@ -23,7 +23,7 @@ describe("structured data", () => {
   })
 
   it("gives a KSh price range with plain spaces, or none while prices are unknown", () => {
-    if (services.some((s) => s.priceKsh !== undefined)) expect(priceRange()).toMatch(/^KSh [\d,]+–KSh [\d,]+$/)
+    if (services.some((s) => s.priceKsh !== undefined)) expect(priceRange(services)).toMatch(/^KSh [\d,]+–KSh [\d,]+$/)
     else expect(JSON.stringify(ld)).not.toContain("priceRange")
   })
 
@@ -32,6 +32,6 @@ describe("structured data", () => {
   })
 
   it("gives the business photo as an absolute URL", () => {
-    expect(localBusinessJsonLd("https://example.com").image).toMatch(/^https:\/\/[^/]+\/\S+\.jpg$/)
+    expect(localBusinessJsonLd("https://example.com", services).image).toMatch(/^https:\/\/[^/]+\/\S+\.jpg$/)
   })
 })
