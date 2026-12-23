@@ -1,6 +1,8 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  // forbidden() → app/forbidden.tsx with a real 403 (used by lib/auth/session.ts).
+  experimental: { authInterrupts: true },
   images: {
     // Client photos (local, /public) go through the Next optimizer in these formats.
     formats: ["image/avif", "image/webp"],

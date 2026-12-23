@@ -39,3 +39,9 @@ export function formatPhone(e164: string): string {
 export function formatPrice(ksh: number | undefined): string {
   return ksh === undefined ? "Ask for price" : formatKsh(ksh)
 }
+
+/** "Betty Wanjiru" → "BW", for people without a photo. */
+export const initials = (name: string) => {
+  const words = name.split(/\s+/).filter(Boolean)
+  return [words[0], words.length > 1 ? words.at(-1) : ""].map((w) => [...(w ?? "")][0] ?? "").join("").toUpperCase()
+}

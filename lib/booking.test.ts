@@ -5,8 +5,10 @@ import {
   buildBookingMessage,
   dayOfKey,
   formatDateKey,
+  instantOf,
   isBookableDay,
   normalizeKenyanPhone,
+  shopTimeOf,
   shopToday,
   slotsFor,
   whatsappLink,
@@ -83,32 +85,35 @@ describe("phone", () => {
 })
 
 describe("message", () => {
-  const draft = {
-    service: { name: "Skin fade", priceKsh: 1500, durationMin: 45 },
+  const booked = {
+    reference: "AK-7F3QK",
+    serviceName: "Fade and line-up",
+    personName: null,
     dateKey: "2026-12-22",
     time: "15:30",
-    name: "  Brian ",
-    phone: "+254712345678",
+    clientName: "Brian",
   }
-  it("includes every detail, plain spaces", () => {
-    const m = buildBookingMessage(draft)
-    expect(m).toContain("Service: Skin fade (KSh 1,500, 45 min)")
+  it("includes the reference and details", () => {
+    const m = buildBookingMessage(booked)
+    expect(m).toContain("(AK-7F3QK)")
+    expect(m).toContain("Service: Fade and line-up")
     expect(m).toContain("When: Tuesday 22 December, 3:30pm")
-    expect(m).toContain("Name: Brian\n")
-    expect(m).toContain("Phone: +254712345678")
+    expect(m).toContain("Name: Brian")
     expect(m).not.toContain("With:")
-    expect(m).not.toMatch(/\u00A0/)
   })
-  it("asks for the price when the shop has not set one", () => {
-    const m = buildBookingMessage({ ...draft, service: { name: "Massage", durationMin: 60 } })
-    expect(m).toContain("Service: Massage (please confirm the price)")
-    expect(m).not.toMatch(/KSh|undefined/)
-  })
-  it("adds the barber when chosen", () => {
-    expect(buildBookingMessage({ ...draft, barber: { name: "Kevin O." } })).toContain("With: Kevin O.")
+  it("adds the person when chosen", () => {
+    expect(buildBookingMessage({ ...booked, personName: "Betty" })).toContain("With: Betty")
   })
   it("encodes into a wa.me link", () => {
     const url = whatsappLink("254700000000", "Hi & bye\nok")
     expect(url).toBe("https://wa.me/254700000000?text=Hi%20%26%20bye%0Aok")
+  })
+})
+
+describe("moments", () => {
+  it("turns shop time into a moment and back", () => {
+    const at = instantOf("2026-12-22", "00:30")
+    expect(at.toISOString()).toBe("2026-12-21T21:30:00.000Z")
+    expect(shopTimeOf(at)).toEqual({ dateKey: "2026-12-22", time: "00:30" })
   })
 })

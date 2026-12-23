@@ -1,8 +1,8 @@
-// Booking v1 (REQUIREMENTS §5): WhatsApp-first, no backend, nothing stored.
+// Booking days, times and messages. Saving lives in lib/bookings.ts, free times in lib/availability.ts.
 // Pure functions only, so they are tested in booking.test.ts. All dates are the SHOP's calendar dates
 // ("YYYY-MM-DD" keys in Africa/Nairobi), independent of the visitor's clock zone.
 
-import { formatDuration, formatKsh, formatTime } from "@/lib/format"
+import { formatTime } from "@/lib/format"
 import { DAYS, zonedNow, type Day, type Hours } from "@/lib/hours"
 
 export const SLOT_MINUTES = 30
@@ -48,6 +48,17 @@ export function formatDateKey(key: string): string {
     .formatToParts(new Date(Date.UTC(y, m - 1, d)))
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ""
   return `${get("weekday")} ${get("day")} ${get("month")}`
+}
+
+/** A shop date and time → the exact moment. Nairobi is UTC+3 all year (no daylight saving). */
+export function instantOf(key: string, time: string): Date {
+  return new Date(`${key}T${time}:00+03:00`)
+}
+
+/** The reverse: a moment → the shop's date and time. */
+export function shopTimeOf(at: Date): { dateKey: string; time: string } {
+  const tz = "Africa/Nairobi"
+  return { dateKey: shopToday(at, tz), time: toHHMM(zonedNow(at, tz).minutes) }
 }
 
 // ---------- Slots ----------
@@ -110,29 +121,25 @@ export function normalizeKenyanPhone(input: string): string | null {
 
 // ---------- Message ----------
 
-export type BookingDraft = {
-  service: { name: string; priceKsh?: number; durationMin: number }
-  barber?: { name: string }
+export type BookingSummary = {
+  reference: string
+  serviceName: string
+  personName: string | null
   dateKey: string
   time: string
-  name: string
-  phone: string // E.164
+  clientName: string
 }
 
-export function buildBookingMessage(b: BookingDraft): string {
+/** For clients who want to tell the shop something about a booking they've made. */
+export function buildBookingMessage(b: BookingSummary): string {
   return [
-    "Hi! I'd like to make a booking.",
+    `Hi! I've booked on your website (${b.reference}).`,
     "",
-    b.service.priceKsh === undefined
-      ? `Service: ${b.service.name} (please confirm the price)`
-      : `Service: ${b.service.name} (${formatKsh(b.service.priceKsh)}, ${formatDuration(b.service.durationMin)})`,
-    ...(b.barber ? [`With: ${b.barber.name}`] : []),
+    `Service: ${b.serviceName}`,
+    ...(b.personName ? [`With: ${b.personName}`] : []),
     `When: ${formatDateKey(b.dateKey)}, ${formatTime(b.time)}`,
-    `Name: ${b.name.trim()}`,
-    `Phone: ${b.phone}`,
-  ]
-    .join("\n")
-    .replace(/\u00A0/g, " ") // formatKsh/formatDuration use NBSP; plain spaces read better in WhatsApp
+    `Name: ${b.clientName}`,
+  ].join("\n")
 }
 
 /** wa.me link with the message prefilled. `waNumber` is digits only, e.g. "254712345678". */

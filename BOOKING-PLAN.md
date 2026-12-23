@@ -7,9 +7,9 @@ Read first: `AGENTS.md` → `DESIGN.md` → this file. Status: ☐ not started �
 
 | Phase | What you can try at the end | Status |
 | --- | --- | --- |
-| 14 | Database connected, tables created, the 8 providers and services loaded | ☐ |
-| 15 | Log in, change a password, log out; locked out after too many wrong tries | ☐ |
-| 16 | Owner adds a provider, resets a password, switches someone off | ☐ |
+| 14 | Database connected, tables created, the 8 providers and services loaded | ☑ |
+| 15 | Log in, change a password, log out; locked out after too many wrong tries | ☑ |
+| 16 | Owner adds a provider, resets a password, switches someone off | ☑ |
 | 17 | A client books on the site and the booking is saved | ☐ |
 | 18 | Providers see General and Personal bookings on their phones | ☐ |
 | 19 | Owner sees every booking and the shop's numbers | ☐ |
@@ -19,7 +19,7 @@ Read first: `AGENTS.md` → `DESIGN.md` → this file. Status: ☐ not started �
 
 | | Client | Provider | Admin (owner) |
 | --- | --- | --- | --- |
-| Account | None needed | Created by the admin | Created once by the seed script |
+| Account | None needed | Created by the admin | Created with `pnpm db:owner` |
 | Book | Yes | No | Yes, for walk-ins and phone calls |
 | See bookings | Only their own, through a private link | Their own + General | All |
 | Change bookings | Cancel their own | Take a General one, mark done / no-show | Everything, including reassign |
@@ -37,10 +37,13 @@ Service and person are additions to the original list: without them we can't tel
   the other sees "Already taken by …".
 - In General, the client's phone number stays hidden until the booking is taken.
 
-**No double bookings**
-- The database itself refuses two overlapping active bookings for one provider (exclusion constraint), not only the code.
-- General bookings count against the shop: at any time, Personal + General can't exceed the number of active providers.
-  This check runs inside a transaction with a lock per day, so simultaneous bookings can't slip through.
+**Times are a guide, not a promise** (changed in Phase 17: haircuts run over and the power goes)
+- A booking says roughly when to come. Clients are told there may be a short wait.
+- A booking takes its start time only. A 45-minute cut at 10:00 doesn't block 10:30, even with the same person.
+- The one hard rule: nobody gets two clients at the very same time. The database itself refuses it (unique index), not only the code.
+- At one start time there are never more bookings, Personal and General together, than active providers. This is checked in a
+  transaction with a lock per day, so simultaneous bookings can't slip through.
+- Later screens follow this too: never mark a client late or a no-show automatically, and don't warn about overlaps.
 - v1 assumes every provider can do every service, until the shop tells us who does what.
 
 **Status:** `booked` → `done`, `no_show` or `cancelled`. Bookings are never deleted from a dashboard.
@@ -55,18 +58,18 @@ Structure from `freelance/waste-manager`, the most recent of your Neon + Drizzle
 ```
 db/drizzle.ts        Neon pool + Drizzle client (default export db)
 db/schema.ts         all tables
-db/seed.ts           first admin, 8 providers, services
+db/seed.ts           services and the 8 providers (first admin: `db/owner.ts`)
 drizzle/             generated migrations, committed
-drizzle.config.ts    reads POSTGRES_URL from .env.local
+drizzle.config.ts    reads POSTGRESQL_URL from .env.local
 auth.ts              Auth.js v5, phone or username + password
-proxy.ts             only runs on /provider and /admin
+proxy.ts             only runs on the staff pages
 lib/auth/            credentials, session, roles
 lib/actions/         bookings, users, account
 lib/data/            the only files that read the database
 app/provider/  app/admin/  app/login/  app/booking/[token]/
 ```
 
-Scripts: `db:generate`, `db:migrate`, `db:seed`, `db:studio`. Migrations only, no `db:push` on the live database.
+Scripts: `db:generate`, `db:migrate`, `db:seed`, `db:studio`, `test:db` (rule tests on the real database, all rolled back). Migrations only, no `db:push` on the live database.
 
 **Changed from waste-manager**
 - Its password reset leaves devices already logged in. Ours adds a `session_version`, so a reset, a password change or switching
@@ -123,7 +126,7 @@ No system can be promised unbreakable. Phase 20 tests these protections by tryin
 
 ---
 
-## Phase 14: Database foundation ☐
+## Phase 14: Database foundation ☑
 
 - Install `drizzle-orm`, `@neondatabase/serverless`, `drizzle-kit`, `zod`, `tsx`, `server-only`. Config, client and scripts as in §3.
 - All tables, indexes and the no-overlap constraint, as a committed migration. Seed safe to run twice.
@@ -131,9 +134,10 @@ No system can be promised unbreakable. Phase 20 tests these protections by tryin
 
 **Done when:** migration and seed run on a Neon development branch; an overlapping booking inserted directly is refused; the site
 still builds without a database.
-**Needs from you:** a Neon project, with its pooled connection string pasted into `.env.local` (not in chat).
+**Result:** Neon connected (PostgreSQL 18), 6 tables, the no-overlap rule tested on the real database. The first admin login moves to
+Phase 15, where password hashing is added.
 
-## Phase 15: Accounts and login ☐
+## Phase 15: Accounts and login ☑
 
 - `next-auth` v5 + `bcryptjs`. `/login`, forced password change, Account screen, log out. `/provider` and `/admin` send you to log in.
 - Lockout, address limits, `session_version`, audit log.
@@ -141,7 +145,15 @@ still builds without a database.
 **Done when:** tests cover lockout, expired temporary passwords and sign-out-everywhere; a provider opening `/admin` gets a 403;
 the home page is still static.
 
-## Phase 16: Admin, people ☐
+**Built**
+- `pnpm db:owner` creates the owner's login in the terminal (hidden password), or gives an admin a new password if they forget it.
+- No `/api/auth` route: login and logout are server actions only, so nothing public can refresh an old session.
+- Each try is counted before the password is checked, so parallel guesses share the same 5 tries.
+- Smooth scrolling moved from the root layout to the home page; staff screens load without GSAP.
+- `AUTH_SECRET` is needed in every environment. Use a different one on Vercel.
+- `/provider` and `/admin` are empty screens until Phases 18 and 19.
+
+## Phase 16: Admin, people ☑
 
 - `/admin/people`: list, add, edit, switch off, reset password (temporary password shown once, with Copy).
 - The site's team section and booking list read bookable providers from the database, cached and refreshed on change.
@@ -149,7 +161,15 @@ the home page is still static.
 
 **Done when:** a new person can log in and appears on the site; one switched off is signed out and disappears from booking.
 
-## Phase 17: Client booking ☐
+**Built**
+- The rules are in `lib/auth/people.ts`, the site's list in `lib/data/team.ts` (`isOpenForBooking` decides who can be booked; Phase 17
+  must use it too). The home page stays static and is rebuilt when the admin changes someone.
+- The admin only manages providers here. Admin accounts can't be reset, edited or switched off from the site, so the owner can't be
+  locked out; `pnpm db:owner` looks after them.
+- Tick-box "Show on the site" hides someone who still needs to log in, e.g. on leave.
+- To do in Phase 19: when switching someone off, show their upcoming bookings so the admin can move them.
+
+## Phase 17: Client booking ☑
 
 - Booking drawer: add the person step, show only free times, save to the database.
 - Confirmation: reference, day, time, person, Add to calendar, private cancel link. WhatsApp becomes an optional "Message the shop".
@@ -158,13 +178,32 @@ the home page is still static.
 **Done when:** two simultaneous requests for one slot give exactly one booking; limits work; works at 375px and by keyboard;
 first-load JS stays under 290KB.
 
-## Phase 18: Provider dashboard ☐
+**Built**
+- The rules are in `lib/bookings.ts` (saving, limits, private link) and `lib/availability.ts` (free times). `/api/times` returns
+  free times only, never who booked.
+- Limits: 3 upcoming bookings per phone, 10 tries an hour per phone, 30 an hour per network address (many phones share one on
+  mobile data). Every refusal reads the same, so the form can't be used to check whether a number has bookings.
+- Sending the same details twice on a bad connection gives the same booking, not a second one.
+- `/booking/<private link>`: see the booking, add to calendar, cancel until the start time. Only a hash of the link is stored.
+- `lib/log.ts` keeps names and phone numbers out of the server logs.
+
+## Phase 18: Provider dashboard ☑
 
 - `/provider`: General and Personal tabs with counts, grouped by day. Tap to call. Take, Done, No-show, with undo.
 - Refreshes when reopened and every 30 seconds while on screen.
 
 **Done when:** two providers taking the same booking gives one winner; one provider can't open or change another's booking, even by
 editing the request.
+
+**Built**
+- The rules are in `lib/provider-bookings.ts`. Whose bookings they are comes from the login, never from the browser. Someone else's
+  booking answers exactly like one that doesn't exist.
+- `booking.taken_at` remembers that a booking came from General. Use it in Phase 19 for General vs Personal.
+- **Give back** returns a booking they took to General. One the client made by name can only be moved by the admin (Phase 19).
+- The 30 second refresh reads `/api/provider/bookings` with a time limit, so a bad connection never blocks a tap.
+- Done works all day (clients come early). No-show only shows once the time has come. Nothing is marked automatically.
+- Bookings nobody marked stay under "Not marked yet" for 14 days.
+- Someone switched off keeps their Personal bookings, and nobody else sees them. Phase 19 must let the admin move them.
 
 ## Phase 19: Admin dashboard ☐
 
@@ -181,6 +220,7 @@ editing the request.
 - Dependency audit, headers check, a restore tested from Neon.
 - Privacy notice by the form, and how long client details are kept (suggested: 12 months, then names and phones are removed).
   Check the shop's duties under Kenya's Data Protection Act, including whether it must register.
+- Run the site in the region nearest the database (Neon is in us-east-2), or every booking step waits on the distance.
 - Separate Neon branches for development and live. Seed password removed after first login.
 
 **Done when:** each attack above has a test that fails safely, and the owner has used the system on a real phone.
@@ -189,7 +229,7 @@ editing the request.
 
 ## 6. Needed from the shop
 
-- **Real opening hours, before Phase 17 goes live.** Today's hours are samples, and the system would accept bookings on them.
+- **Real opening hours, before booking goes live.** Today's hours are samples, and the system would accept bookings on them.
 - Real length of each service, and who does which. Prices, for revenue.
 - Each provider's phone number, for login. Who the admin is.
 

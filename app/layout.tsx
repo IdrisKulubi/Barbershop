@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 
 import "./globals.css"
-import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { ThemeProvider } from "@/components/theme-provider"
 import { seo, shop } from "@/lib/content"
 import { brandHex, siteUrl } from "@/lib/site"
@@ -88,9 +87,8 @@ export default function RootLayout({
         </a>
         {/* Toaster and TooltipProvider are NOT global: they cost ~35KB gzip on every page.
             Mount them where needed (Toaster lazily inside the booking flow, Phase 11). */}
-        <ThemeProvider>
-          <SmoothScroll>{children}</SmoothScroll>
-        </ThemeProvider>
+        {/* Smooth scrolling (GSAP + Lenis) belongs to the home page only: the staff screens stay light and native. */}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   )

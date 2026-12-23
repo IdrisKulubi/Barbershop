@@ -1,4 +1,5 @@
 import { BookingProvider } from "@/components/booking/booking-provider"
+import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { Barbers } from "@/components/site/barbers"
 import { Categories } from "@/components/site/categories"
 import { SiteFooter } from "@/components/site/footer"
@@ -12,34 +13,39 @@ import { ServicesMarquee } from "@/components/site/services-marquee"
 import { Statement } from "@/components/site/statement"
 import { Story } from "@/components/site/story"
 import { Visit } from "@/components/site/visit"
+import { getTeam } from "@/lib/data/team"
 import { siteUrl } from "@/lib/site"
 import { localBusinessJsonLd, serializeJsonLd } from "@/lib/structured-data"
 
-export default function Page() {
+export default async function Page() {
+  const team = await getTeam()
+
   return (
-    <BookingProvider>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(localBusinessJsonLd(siteUrl)) }}
-      />
-      <div id="top" />
-      <SiteHeader />
+    <SmoothScroll>
+      <BookingProvider team={team}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(localBusinessJsonLd(siteUrl)) }}
+        />
+        <div id="top" />
+        <SiteHeader />
 
-      <main id="main" tabIndex={-1}>
-        <Hero />
-        <Categories />
-        <ServicesMarquee />
-        <Services />
-        <Story />
-        <Statement />
-        <Gallery />
-        <Barbers />
-        <Reviews />
-        <Visit />
-      </main>
+        <main id="main" tabIndex={-1}>
+          <Hero />
+          <Categories />
+          <ServicesMarquee />
+          <Services />
+          <Story />
+          <Statement />
+          <Gallery />
+          <Barbers team={team} />
+          <Reviews />
+          <Visit />
+        </main>
 
-      <SiteFooter />
-      <MobileBookBar />
-    </BookingProvider>
+        <SiteFooter />
+        <MobileBookBar />
+      </BookingProvider>
+    </SmoothScroll>
   )
 }

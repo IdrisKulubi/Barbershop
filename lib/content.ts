@@ -94,7 +94,7 @@ export const photos = {
 export const hero = {
   /** Rendered as: before <em>emphasis</em> after. Keep it to 2 lines on desktop. */
   headline: { before: "The", emphasis: "sharpest", after: "fade in Kasarani." },
-  sub: "Cuts, shaves, facials and massage under one roof. Walk in or book on WhatsApp.",
+  sub: "Cuts, shaves, facials and massage under one roof. Walk in or book online.",
   secondaryCta: { label: "See services", href: "#services" },
   photo: photos.hero,
   /** Either side of `photo`: right from 768px, left from 1024px. */
@@ -150,7 +150,7 @@ export const seo = {
   /** <title> of the home page; other pages use "<page> · Alpha King". */
   title: "Alpha King · Barbershop, massage and spa in Kasarani, Nairobi",
   description:
-    "Haircuts, fades, shaves, facials and massage at Alpha King in Kasarani, Nairobi. Equity area, opposite Kassmat. Book on WhatsApp.",
+    "Haircuts, fades, shaves, facials and massage at Alpha King in Kasarani, Nairobi. Equity area, opposite Kassmat. Book online.",
   keywords: ["barber Kasarani", "barbershop Kasarani", "massage Kasarani", "spa Kasarani", "facial Kasarani", "barbershop Nairobi"],
 }
 
@@ -166,28 +166,61 @@ export const notFoundCopy = {
 
 export const bookingCopy = {
   title: "Make a booking",
-  description: "Pick a service and a time. You'll send the request on WhatsApp and we confirm it there.",
-  steps: ["Service", "Date", "Time", "Details", "Send"],
+  description: "Pick a service, a person and a time. Pay at the shop.",
+  steps: ["Service", "Person", "Day", "Time", "Your details"],
   serviceLegend: "Choose a service",
-  barberLegend: "Who with",
+  barberLegend: "Who would you like?",
   anyBarber: "Anyone available",
+  anyBarberHint: "Whoever is free when you arrive",
   dateLegend: "Choose a day",
-  timeLegend: "Choose a time",
-  noSlots: "No times left on this day. Try another day.",
+  timeLegend: "About what time?",
+  /** The shop's own rule: times are a guide, not a guarantee. */
+  timeNote: "Times are a guide. If someone's still in the chair, there may be a short wait.",
+  noTimes: "No times left on this day. Try another day, or choose anyone available.",
+  timesFailed: "We couldn't load the times. Check your connection and try again.",
+  retry: "Try again",
+  taken: "Sorry, that time has just gone. Your details are saved, so just pick another.",
+  nearest: "Closest free times",
+  allTimes: "All free times",
   nameLabel: "Your name",
   phoneLabel: "Phone number",
-  phoneHint: "Kenyan mobile, e.g. 0712 345 678",
+  phoneHint: "Kenyan mobile, e.g. 0712 345 678. We only use it for this booking.",
+  noteLabel: "Anything we should know? (optional)",
   nameError: "Enter your name.",
   phoneError: "Enter a Kenyan mobile number, like 0712 345 678 or +254 712 345 678.",
-  reviewNote: "Nothing is booked until we reply on WhatsApp. Pay at the shop.",
   next: "Continue",
   back: "Back",
-  send: "Send on WhatsApp",
-  call: "Call instead",
-  copy: "Copy message",
-  copied: "Message copied",
-  copyFailed: "Couldn't copy here. Use Send on WhatsApp or call us instead.",
-  toastSent: "Opening WhatsApp. We'll confirm your slot there.",
+  book: "Book now",
+  booking: "Booking…",
+  refused: "We can't take this booking online. Please call us and we'll sort it out.",
+  failed: "Your booking didn't go through. Check your connection and try again.",
+  call: "Call the shop",
+}
+
+/** After booking, and on the client's private booking page. */
+export const bookedCopy = {
+  title: "You're booked in",
+  reference: "Reference",
+  addToCalendar: "Add to calendar",
+  copyLink: "Copy link",
+  linkCopied: "Link copied",
+  linkCopyFailed: "Couldn't copy here. Open the booking and copy the address instead.",
+  open: "See or cancel this booking",
+  linkNote: "Keep the link: it's how you see or cancel this booking.",
+  whatsapp: "WhatsApp us",
+  done: "Done",
+  pageTitle: "Your booking",
+  cancelledTitle: "Booking cancelled",
+  cancelledBody: "Your time is free for someone else now. We hope to see you another day.",
+  pastTitle: "This booking has passed",
+  pastBody: "Thanks for coming. Book again any time.",
+  cancel: "Cancel booking",
+  cancelTitle: "Cancel this booking?",
+  cancelBody: "Your time will be given to someone else.",
+  keep: "Keep it",
+  cancelling: "Cancelling…",
+  cancelFailed: "That didn't work. Try again, or call the shop.",
+  again: "Book again",
 }
 
 // ---------- Services ----------

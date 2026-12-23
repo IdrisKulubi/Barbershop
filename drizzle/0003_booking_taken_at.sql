@@ -1,0 +1,2 @@
+ALTER TABLE "booking" ADD COLUMN "taken_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "booking" ADD CONSTRAINT "booking_taken_ck" CHECK ("booking"."taken_at" is null or "booking"."provider_id" is not null);
